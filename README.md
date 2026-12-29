@@ -48,3 +48,7 @@ Each run reads the public repositories owned by achexus. The menu excludes forks
 - Best Seller marks each most-ordered repository in the current order tally. Static Pages uses the visitor’s browser tally.
 
 The animation features up to four recent projects. The interactive restaurant cycles through the full menu. The pantry shows the five most ordered repositories. The workflow tests the menu, builds the site and publishes a Pages artifact. It does not commit generated files back to Git or sync local copies. Failed builds skip deployment. A profile GIF must point at the published Pages night.gif URL to follow scheduled updates.
+
+## Profile receipt
+
+The receipt is drawn into the GIF so pausing or restarting playback keeps the project and plate together. When two plates overlap, the newest one gets the receipt. Click the matching number below the image to open that repository through orders/1.html through orders/4.html. These static shortcuts are rebuilt with the GIF and do not use visitor timestamps. GitHub may temporarily cache the previous animation during a deployment.
