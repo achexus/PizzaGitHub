@@ -408,7 +408,7 @@ function kitchen(n,a){
  }
  }
 }
-let storage=false
+let storage=false,pantryDirty=true
 const door=document.querySelector('#door')
 const inventory=[
  ['Repositories',data.count],['Total commits',data.stats.commits],['Stars',data.stats.stars],
@@ -425,6 +425,7 @@ function refreshBadges(){
  })
 }
 function showCounts(counts,source){
+ pantryDirty=true
  scope=source
  ranking=flavors.map(name=>[name,counts[name]]).filter(([,n])=>Number.isSafeInteger(n)&&n>0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
@@ -459,6 +460,7 @@ if(location.protocol.startsWith('http') && !location.hostname.endsWith('.github.
  }).catch(()=>localOrders())
 }else localOrders()
 function toggleRoom(){
+ pantryDirty=true
  storage=!storage
  if(storage)orders()
  door.parentNode.classList.toggle('storage',storage)
@@ -510,6 +512,10 @@ function pantry(){
  labels.push([192,247,'← Back to tables',white,18])
 }
 function frame(time){
+ if(storage){
+  t=time;hits=[];labels=[];pantry();present()
+  return
+ }
  let player=null;t=time;hits=[];labels=[];g.drawImage(floor,0,0)
  let n=Math.floor(t/10),a=t-10*n
  if(!record)for(const slot of jobs.keys())if(slot<n-3)jobs.delete(slot)
@@ -572,7 +578,10 @@ function frame(time){
  }
  if(t<until)label(192,124,receipt,mint)
  if(player)playerArrow(...player)
- if(storage){labels=[];hits=[];pantry()}else drawDoor()
+ drawDoor()
+ present()
+}
+function present(){
  out.imageSmoothingEnabled=false;out.drawImage(low,0,0,768,528);out.font='bold 14px monospace';out.textAlign='center'
  for(let [x,y,s,k,size=14] of labels){out.font="bold "+size+"px monospace";out.fillStyle=k;out.fillText(s,2*x,2*y)}
 }
@@ -608,5 +617,13 @@ for(const r of projects){
 }
 refreshBadges()
 function clock(sec){return sec*10/16}
-function run(){if(record)return;frame(clock((performance.now()-start)/1000));requestAnimationFrame(run)}run()
+function run(now){
+ if(record)return
+ if(!storage || pantryDirty){
+  frame(clock(Math.max(0,now-start)/1000))
+  pantryDirty=!storage
+ }
+ requestAnimationFrame(run)
+}
+run(start)
 </script></html>

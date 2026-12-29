@@ -1,6 +1,6 @@
 import json,base64,io
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, GifImagePlugin
 from playwright.sync_api import sync_playwright
 p=Path('index.html')
 p.write_text(Path('template.html').read_text('utf8').replace('DATAJSON',Path('data.json').read_text().replace('<',r'\u003c')),encoding='utf8')
@@ -43,24 +43,45 @@ with sync_playwright() as pw:
  return sheet.toDataURL().split(',')[1]}''')
  Path('kadro.png').write_bytes(base64.b64decode(raw))
  print(page.evaluate('''()=>{let times=[];for(let i=0;i<320;i++){let st=performance.now();frame(clock(i/5));times.push(performance.now()-st)}times.sort((a,b)=>a-b);return [times[160],times[304],clock(12)-clock(11),clock(4)-clock(3)]}'''))
- frames=[]
- for i in range(512):
-  raw=page.evaluate('(i)=>{frame(clock(i/8));return c.toDataURL().split(",")[1]}',i)
-  im=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
-  # Keep the room colors stable so GIF delta frames only encode moving pixels.
-  if i==0:
-   palette=im.quantize(256)
-  frames.append(im.quantize(palette=palette,dither=Image.Dither.NONE))
- # Stay below GitHub's image proxy limit even as new dishes change the scene.
+ # Encode only changed pixels. Index 255 is reserved for transparency.
  preview=Path('night.gif')
- for stride in (1,2,4,8):
-  selected=frames[::stride]
-  durations=[120,130]*256 if stride==1 else [125*stride]*len(selected)
-  selected[0].save(preview,save_all=True,append_images=selected[1:],duration=durations,loop=0,optimize=True)
-  if preview.stat().st_size < 4_500_000:
+ for fps in (16,15,14,12,8):
+  previous=None
+  animation=io.BytesIO()
+  for i in range(64*fps):
+   raw=page.evaluate('(sec)=>{frame(clock(sec));return c.toDataURL().split(",")[1]}',i/fps)
+   im=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
+   if i==0:
+    palette=im.quantize(255)
+    colors=palette.getpalette()[:765]
+    palette.putpalette(colors+colors[:3])
+    animation.writelines(GifImagePlugin.getheader(palette,info={'loop':0})[0])
+   current=im.quantize(palette=palette,dither=Image.Dither.NONE)
+   indices=Image.frombytes('L',current.size,current.tobytes()).point(list(range(255))+[0])
+   current=indices.copy()
+   current.putpalette(palette.getpalette())
+   offset=(0,0)
+   if previous is not None:
+    diff=ImageChops.difference(indices,previous)
+    box=diff.getbbox() or (0,0,1,1)
+    offset=box[:2]
+    current=current.crop(box)
+    current.paste(255,mask=diff.crop(box).point([255]+[0]*255))
+   previous=indices
+   delay=10*(round((i+1)*100/fps)-round(i*100/fps))
+   animation.writelines(GifImagePlugin.getdata(current,offset=offset,duration=delay,disposal=1,transparency=255))
+   if animation.tell()>=4_500_000:
+    break
+  else:
+   animation.write(b';')
+   animation.seek(0)
+   with Image.open(animation) as check:
+    assert check.n_frames==64*fps and check.info['loop']==0
+    check.seek(check.n_frames-1)
+    indices.putpalette(palette.getpalette())
+    assert check.convert('RGB').tobytes()==indices.convert('RGB').tobytes()
+   preview.write_bytes(animation.getvalue())
+   print('Profile GIF:',fps,'fps,',preview.stat().st_size,'bytes')
    break
  else:
   raise RuntimeError('Profile GIF exceeds the preview budget')
- with Image.open(preview) as check:
-  assert check.n_frames>1 and check.info['loop']==0
-  print('Profile GIF:',check.n_frames,'frames,',preview.stat().st_size,'bytes')
