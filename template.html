@@ -414,20 +414,20 @@ const inventory=[
  ['Repositories',data.count],['Total commits',data.stats.commits],['Stars',data.stats.stars],
  ['Forks',data.stats.forks],['Languages',new Set(data.projects.flatMap(p=>Object.keys(p.lang))).size],['Pushes · 30d',data.push]
 ]
-const key='achexus.orders.v1'
-const flavors=[...new Set(projects.map(r=>dish(r)[0]))]
+const key='achexus.repoOrders.v1'
+const repoNames=projects.map(r=>r.name)
 let ranking=[],scope='This browser',localCounts={}
 function refreshBadges(){
  document.querySelectorAll('#pizzas section').forEach((row,i)=>{
   const project=projects[i],tags=[...project.badges]
-  if(ranking.some(([name,count])=>name===project.flavor&&count===ranking[0][1]))tags.push('Best Seller')
+  if(ranking.some(([name,count])=>name===project.name&&count===ranking[0][1]))tags.push('Best Seller')
   row.querySelector('.tags').textContent=tags.join('  ·  ')
  })
 }
 function showCounts(counts,source){
  pantryDirty=true
  scope=source
- ranking=flavors.map(name=>[name,counts[name]]).filter(([,n])=>Number.isSafeInteger(n)&&n>0)
+ ranking=repoNames.map(name=>[name,counts[name]]).filter(([,n])=>Number.isSafeInteger(n)&&n>0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
  refreshBadges()
  if(storage)c.setAttribute('aria-label','achexus pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
@@ -499,13 +499,14 @@ function pantry(){
  B(x-53,y+44,106,6,ink);B(x-53,y+44,106,2,honey);B(x-53,y+46,106,2,oak)
  })
  B(238,48,124,163,ink);B(240,50,120,159,oak);B(243,53,114,153,'#193333')
- labels.push([300,68,'Pizza rankings',cream,20],[300,80,scope,mint,13])
+ labels.push([300,68,'Repo rankings',cream,20],[300,80,scope,mint,13])
  B(249,86,102,1,'#8c9b82')
  if(!ranking.length)labels.push([300,133,'No orders yet',white,17])
  ranking.slice(0,5).forEach(([name,count],i)=>{
   const y=101+i*20
-  labels.push([254,y,String(i+1),gold,16],[295,y,name,white,16],[343,y,String(count),mint,15])
-  B(267,y+4,56,2,'#37524b');B(267,y+4,56*count/ranking[0][1],2,i?mint:gold)
+  const display=name.length>21?name.slice(0,11)+'…'+name.slice(-9):name
+  labels.push([300,y-3,display,white,15],[254,y+5,String(i+1),gold,13],[341,y+5,String(count),mint,13])
+  B(263,y+2,62,2,'#37524b');B(263,y+2,Math.max(1,62*count/ranking[0][1]),2,i?mint:gold)
  })
  labels.push([300,200,'Guest orders only',cream,13],[126,222,'Public repos · default branch commits',white,15])
  B(139,231,106,26,ink);B(141,233,102,21,'#843c36');B(141,233,102,1,gold)
@@ -611,7 +612,7 @@ for(const r of projects){
  meta.textContent=[Object.keys(r.lang)[0],meta.textContent].filter(Boolean).join(' · ')
  info.append(tags,title,document.createElement('br'),link,summary,meta)
  btn.textContent='Order';btn.setAttribute('aria-label',r.name+' pizza order')
- btn.onclick=()=>{let next=Math.floor((t+9)/10)+1;while([...jobs.keys()].some(m=>Math.abs(m-next)<4))next++;jobs.set(next,r);if(!record)orders(dish(r)[0]);receipt=shortName(r)+' • '+Math.max(1,Math.ceil(next*16-(performance.now()-start)/1000))+'s until prep';until=t+4;menu.close()};
+ btn.onclick=()=>{let next=Math.floor((t+9)/10)+1;while([...jobs.keys()].some(m=>Math.abs(m-next)<4))next++;jobs.set(next,r);if(!record)orders(r.name);receipt=shortName(r)+' • '+Math.max(1,Math.ceil(next*16-(performance.now()-start)/1000))+'s until prep';until=t+4;menu.close()};
  row.append(icon,info,btn)
  document.querySelector('#pizzas').append(row)
 }
@@ -626,4 +627,14 @@ function run(now){
  requestAnimationFrame(run)
 }
 run(start)
+function openProfileLink(){
+ const target=location.hash
+ if(target!=='#join' && target!=='#pantry')return
+ if(menu.open)menu.close()
+ if(storage!==(target==='#pantry'))toggleRoom()
+ if(target==='#join')showMenu()
+ if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
+}
+window.addEventListener('hashchange',openProfileLink)
+openProfileLink()
 </script></html>

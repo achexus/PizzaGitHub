@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e:print(e))
  page.goto(p.resolve().as_uri())
  page.click('#door')
- page.wait_for_function("labels.some(x=>x[2]==='Pizza rankings')")
+ page.wait_for_function("labels.some(x=>x[2]==='Repo rankings')")
  page.locator('main canvas').screenshot(path='depo.png')
  page.click('#door')
  page.evaluate('record=true')

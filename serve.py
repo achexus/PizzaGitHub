@@ -1,4 +1,4 @@
-"""Local server with a shared pizza tally. Run with python serve.py."""
+"""Local server with a shared repository tally. Run with python serve.py."""
 import json
 import sqlite3
 from contextlib import closing
@@ -7,16 +7,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / "orders.sqlite3"
-PIZZAS = {p['flavor'] for p in json.loads((ROOT / 'data.json').read_text('utf8'))['projects']}
+REPOS = {p['name'] for p in json.loads((ROOT / 'data.json').read_text('utf8'))['projects']}
 
 
 class Handler(BaseHTTPRequestHandler):
     def tally(self, name=None):
         with closing(sqlite3.connect(DB)) as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS orders (name TEXT PRIMARY KEY, total INTEGER)")
+            db.execute("CREATE TABLE IF NOT EXISTS repo_orders (name TEXT PRIMARY KEY, total INTEGER)")
             if name:
-                db.execute("INSERT INTO orders VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET total=total+1", (name,))
-            counts = dict(db.execute("SELECT name, total FROM orders"))
+                db.execute("INSERT INTO repo_orders VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET total=total+1", (name,))
+            counts = dict(db.execute("SELECT name, total FROM repo_orders"))
         self.reply("application/json", json.dumps(counts).encode())
 
     def reply(self, mime, body):
@@ -45,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 128:
                 raise ValueError
             name = json.loads(self.rfile.read(size))["name"]
-            if not isinstance(name, str) or name not in PIZZAS:
+            if not isinstance(name, str) or name not in REPOS:
                 raise ValueError
         except (ValueError, KeyError, TypeError):
             return self.send_error(400)

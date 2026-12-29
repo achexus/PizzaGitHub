@@ -6,15 +6,17 @@
 
 Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. The GIF is a silent, noninteractive preview.
 
+Open the site with #join to order or #pantry to see the rankings.
+
 ## Pantry
 
 Open the bottom-right door. Press Escape or choose **Back to tables** to leave. Public repository totals include commits by all authors on each default branch. Languages come from menu projects. Pushes reflect public events returned by GitHub for the last 30 days.
 
-The board ranks pizza flavors by manual orders. Multiple projects with the same flavor contribute to one total. Automatic diners and animation exports do not count. Ties are alphabetical. The board refreshes when you enter the pantry.
+The board ranks repositories by manual orders. Each repository has its own count, even when two projects serve the same pizza. Older flavor totals are kept separate. Automatic diners and animation exports do not count. Ties are alphabetical. The board refreshes when you enter the pantry.
 
 - Local files and static GitHub Pages use browser storage when available.
 - Run **python serve.py** and open http://127.0.0.1:8080 to share a tally across browsers on this computer. The local server stores counts in orders.sqlite3. It does not publish the site.
-- For shared online rankings, host the site with a persistent same-origin /api/orders endpoint. GET returns a JSON object mapping pizza names to counts. POST accepts a JSON object with a name field and returns updated counts. The local demo has no authentication or abuse controls.
+- For shared online rankings, host the site with a persistent same-origin /api/orders endpoint. GET returns a JSON object mapping repository names to counts. POST accepts a JSON object with a name field and returns updated counts. The local demo has no authentication or abuse controls.
 
 ![Pizza menu](menu.png)
 ![Pantry](depo.png)
@@ -43,6 +45,6 @@ Each run reads the public repositories owned by achexus. The menu excludes forks
 - NEW marks repositories created within 14 days of the refresh.
 - Chef’s Special marks the most recently pushed menu project.
 - House Favorite marks all projects tied for the most stars above zero.
-- Best Seller marks every project serving a top-selling pizza in the current order tally. Static Pages uses the visitor’s browser tally.
+- Best Seller marks each most-ordered repository in the current order tally. Static Pages uses the visitor’s browser tally.
 
-The animation features up to four recent projects. The interactive restaurant cycles through the full menu. The pantry shows the five most ordered flavors. The workflow tests the menu, builds the site and publishes a Pages artifact. It does not commit generated files back to Git or sync local copies. Failed builds skip deployment. A profile GIF must point at the published Pages night.gif URL to follow scheduled updates.
+The animation features up to four recent projects. The interactive restaurant cycles through the full menu. The pantry shows the five most ordered repositories. The workflow tests the menu, builds the site and publishes a Pages artifact. It does not commit generated files back to Git or sync local copies. Failed builds skip deployment. A profile GIF must point at the published Pages night.gif URL to follow scheduled updates.
