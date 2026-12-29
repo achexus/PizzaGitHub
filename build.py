@@ -45,7 +45,7 @@ with sync_playwright() as pw:
  Path('kadro.png').write_bytes(base64.b64decode(raw))
  print(page.evaluate('''()=>{let times=[];for(let i=0;i<320;i++){let st=performance.now();frame(clock(i/5));times.push(performance.now()-st)}times.sort((a,b)=>a-b);return [times[160],times[304],clock(12)-clock(11),clock(4)-clock(3)]}'''))
  # Encode only changed pixels. Index 255 is reserved for transparency.
- strips=make_receipts(page)
+ make_receipts(page)
  for sec in range(64):
   slot=active_slot(sec)
   assert page.evaluate('([sec,slot])=>{frame(clock(sec));return hits.some(hit=>hit[2]===get(slot).url)}',[sec,slot])
@@ -55,10 +55,7 @@ with sync_playwright() as pw:
   animation=io.BytesIO()
   for i in range(64*fps):
    raw=page.evaluate('(sec)=>{frame(clock(sec));return c.toDataURL().split(",")[1]}',i/fps)
-   scene=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
-   im=Image.new('RGB',(768,614))
-   im.paste(scene)
-   im.paste(strips[active_slot(i/fps)],(0,528))
+   im=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
    if i==0:
     palette=im.quantize(255)
     colors=palette.getpalette()[:765]

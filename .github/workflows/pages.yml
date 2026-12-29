@@ -31,7 +31,7 @@ jobs:
           python check_menu.py
           python build.py
           mkdir site
-          cp index.html night.gif data.json site/
+          cp index.html night.gif receipt.gif data.json site/
           cp -r orders site/
       - uses: actions/upload-pages-artifact@v3
         with:
