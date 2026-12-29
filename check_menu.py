@@ -1,0 +1,50 @@
+"""Check the menu against a new repo, a new language and missing metadata."""
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from catalog import prepare, summarize
+
+now = datetime.now(timezone.utc)
+data = json.loads(Path('data.json').read_text('utf8'))
+extra = []
+for i, lang in enumerate(({'TypeScript': 100}, {'NewLanguage': 120}, {})):
+    repo = dict(name='example-' + str(i) + 'x'*50, url='https://example.com/',
+                created=now.isoformat(), pushed=now.isoformat(), commits=1,
+                topics=[], stars=100-i, lang=lang, desc=None)
+    repo['summary'] = summarize(repo, 'A small game for two players.' if i==0 else '')
+    extra.append(repo)
+prepare(extra, now)
+assert extra[0]['summary']=='A small game for two players.'
+assert extra[0]['badges']==['NEW','Chef’s Special','House Favorite']
+assert extra[0]['flavor']=='Verde' and extra[2]['flavor']=='Focaccia'
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    for projects in (data['projects'], extra, extra[-1:]):
+        page=browser.new_page(viewport=dict(width=360,height=740))
+        errors=[]
+        page.on('pageerror',lambda err:errors.append(str(err)))
+        fixture=dict(data,projects=projects,focus=projects[0])
+        html=Path('template.html').read_text('utf8').replace('DATAJSON',json.dumps(fixture))
+        page.route('http://localhost:9011/', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
+        page.route('http://localhost:9011/api/orders',lambda route:route.fulfill(status=404))
+        page.goto('http://localhost:9011/')
+        page.evaluate('pending')
+        page.evaluate('''()=>{
+            for(let i=0;i<projects.length;i++){
+                for(const t of [0,1,3.2,6.8,7.1,8.5,9.7])frame(i*10+t)
+            }
+        }''')
+        assert page.evaluate('ranking.length===0')
+        page.click('#open',timeout=3000)
+        assert page.locator('section').count()==len(projects)
+        assert page.evaluate('menu.scrollWidth===menu.clientWidth')
+        page.locator('section button').first.click(timeout=3000)
+        page.evaluate('pending')
+        assert page.evaluate('ranking[0][1]===1')
+        assert 'Best Seller' in page.locator('.tags').first.inner_text()
+        page.click('#door')
+        page.wait_for_function("labels.some(x=>x[2]==='Pizza rankings')",timeout=3000)
+        assert not errors,errors
+        page.close()
+        print(len(projects),'projects OK')

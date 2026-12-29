@@ -1,0 +1,48 @@
+# achexus · Night Shift
+
+[![Night Shift pizzeria](night.gif)](https://achexus.github.io/PizzaGitHub/)
+
+[Enter the pizzeria](https://achexus.github.io/PizzaGitHub/)
+
+Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. The GIF is a silent, noninteractive preview.
+
+## Pantry
+
+Open the bottom-right door. Press Escape or choose **Back to tables** to leave. Public repository totals include commits by all authors on each default branch. Languages come from menu projects. Pushes reflect public events returned by GitHub for the last 30 days.
+
+The board ranks pizza flavors by manual orders. Multiple projects with the same flavor contribute to one total. Automatic diners and animation exports do not count. Ties are alphabetical. The board refreshes when you enter the pantry.
+
+- Local files and static GitHub Pages use browser storage when available.
+- Run **python serve.py** and open http://127.0.0.1:8080 to share a tally across browsers on this computer. The local server stores counts in orders.sqlite3. It does not publish the site.
+- For shared online rankings, host the site with a persistent same-origin /api/orders endpoint. GET returns a JSON object mapping pizza names to counts. POST accepts a JSON object with a name field and returns updated counts. The local demo has no authentication or abuse controls.
+
+![Pizza menu](menu.png)
+![Pantry](depo.png)
+
+## Recipes
+
+C# makes Pesto, Python makes Margherita, HTML makes Bianca, C makes Diavola and SystemVerilog makes Funghi. Language byte shares set the sauce proportions. Each star adds chili flakes, each language adds basil, and every 50 kB adds oregano. Chili and oregano are capped at six pinches each.
+
+## Rebuild with Python 3.12
+
+    pip install requests pillow playwright
+    playwright install chromium
+    python fetch.py
+    python check_menu.py
+    python build.py
+
+Edit template.html before rebuilding. To publish the static version, select GitHub Actions as the Pages source and run the Night Shift workflow.
+
+
+## Automatic updates
+
+Once this project is on the default branch of a GitHub repository with Actions enabled and Pages configured for GitHub Actions, Night Shift is scheduled for 00:17, 06:17, 12:17 and 18:17 UTC. Run it manually for an immediate rebuild. The workflow uses the built-in GitHub token. No AI service or AI key is required.
+
+Each run reads the public repositories owned by achexus. The menu excludes forks, archived repositories, the profile repository and repositories with no commits. Projects without detected languages serve Focaccia. See catalog.py for language recipes, project questions and jokes. Summaries use metadata and the opening lines of README.md on the default branch. Text selection is heuristic and does not translate arbitrary languages. Missing README files fall back to available metadata.
+
+- NEW marks repositories created within 14 days of the refresh.
+- Chef’s Special marks the most recently pushed menu project.
+- House Favorite marks all projects tied for the most stars above zero.
+- Best Seller marks every project serving a top-selling pizza in the current order tally. Static Pages uses the visitor’s browser tally.
+
+The animation features up to four recent projects. The interactive restaurant cycles through the full menu. The pantry shows the five most ordered flavors. The workflow tests the menu, builds the site and publishes a Pages artifact. It does not commit generated files back to Git or sync local copies. Failed builds skip deployment. A profile GIF must point at the published Pages night.gif URL to follow scheduled updates.

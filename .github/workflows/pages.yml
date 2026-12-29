@@ -1,0 +1,36 @@
+name: Night Shift
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+concurrency:
+  group: night-shift-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests pillow playwright
+      - run: playwright install --with-deps chromium
+      - run: python fetch.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          python check_menu.py
+          python build.py
+          mkdir site
+          cp index.html night.gif data.json site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
