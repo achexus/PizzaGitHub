@@ -26,9 +26,10 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda err:errors.append(str(err)))
         fixture=dict(data,projects=projects,focus=projects[0])
         html=Path('template.html').read_text('utf8').replace('DATAJSON',json.dumps(fixture))
-        page.route('http://localhost:9011/', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
-        page.route('http://localhost:9011/api/orders',lambda route:route.fulfill(status=404))
-        page.goto('http://localhost:9011/')
+        page.route('https://achexus.github.io/PizzaGitHub/', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
+        requests=[]
+        page.on('request',lambda request:requests.append(request.url))
+        page.goto('https://achexus.github.io/PizzaGitHub/')
         page.evaluate('pending')
         page.evaluate('''()=>{
             for(let i=0;i<projects.length;i++){
@@ -45,6 +46,12 @@ with sync_playwright() as pw:
         assert 'Best Seller' in page.locator('.tags').first.inner_text()
         page.click('#door')
         page.wait_for_function("labels.some(x=>x[2]==='Pizza rankings')",timeout=3000)
+        assert not any('/api/orders' in url for url in requests)
+        page.keyboard.press('Escape')
+        assert page.evaluate('!storage')
+        page.reload()
+        page.evaluate('pending')
+        assert page.evaluate('ranking[0][1]===1')
         assert not errors,errors
         page.close()
         print(len(projects),'projects OK')

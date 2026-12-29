@@ -432,7 +432,10 @@ function showCounts(counts,source){
  if(storage)c.setAttribute('aria-label','achexus pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
 }
 function localOrders(name){
- try{localCounts=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+ try{
+  const saved=JSON.parse(localStorage.getItem(key)||'{}')
+  if(saved && typeof saved==='object' && !Array.isArray(saved))localCounts=saved
+ }catch{}
  if(name)localCounts[name]=(Number(localCounts[name])||0)+1
  try{localStorage.setItem(key,JSON.stringify(localCounts));showCounts(localCounts,'This browser')}
  catch{showCounts(localCounts,'This session')}
@@ -446,8 +449,8 @@ async function updateOrders(name){
   showCounts(await response.json(),'All guests')
  }catch{scope='Sync unavailable'}
 }
-function orders(name){pending=pending.then(()=>updateOrders(name))}
-if(location.protocol.startsWith('http')){
+function orders(name){pending=pending.then(()=>updateOrders(name)).catch(()=>localOrders(name))}
+if(location.protocol.startsWith('http') && !location.hostname.endsWith('.github.io')){
  pending=fetch('/api/orders',{cache:'no-store'}).then(async response=>{
   if(response.ok&&response.headers.get('content-type')?.includes('application/json')){
    const counts=await response.json()
@@ -509,6 +512,7 @@ function pantry(){
 function frame(time){
  let player=null;t=time;hits=[];labels=[];g.drawImage(floor,0,0)
  let n=Math.floor(t/10),a=t-10*n
+ if(!record)for(const slot of jobs.keys())if(slot<n-3)jobs.delete(slot)
  let cook=a<5.5?a*7/5.5:a<7.8?7+(a-5.5)*.3/2.3:7.3+(a-7.8)*2.7/2.2
  kitchen(n,cook)
  if(cook>=9||a<.6){

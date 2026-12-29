@@ -47,7 +47,20 @@ with sync_playwright() as pw:
  for i in range(512):
   raw=page.evaluate('(i)=>{frame(clock(i/8));return c.toDataURL().split(",")[1]}',i)
   im=Image.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
-  frames.append(im.quantize(128).resize((768,528),0))
- frames[0].save('night.gif',save_all=True,append_images=frames[1:],duration=[120,130]*256,loop=0,optimize=True)
-
-
+  # Keep the room colors stable so GIF delta frames only encode moving pixels.
+  if i==0:
+   palette=im.quantize(256)
+  frames.append(im.quantize(palette=palette,dither=Image.Dither.NONE))
+ # Stay below GitHub's image proxy limit even as new dishes change the scene.
+ preview=Path('night.gif')
+ for stride in (1,2,4,8):
+  selected=frames[::stride]
+  durations=[120,130]*256 if stride==1 else [125*stride]*len(selected)
+  selected[0].save(preview,save_all=True,append_images=selected[1:],duration=durations,loop=0,optimize=True)
+  if preview.stat().st_size < 4_500_000:
+   break
+ else:
+  raise RuntimeError('Profile GIF exceeds the preview budget')
+ with Image.open(preview) as check:
+  assert check.n_frames>1 and check.info['loop']==0
+  print('Profile GIF:',check.n_frames,'frames,',preview.stat().st_size,'bytes')
