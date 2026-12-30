@@ -202,6 +202,11 @@ cast.push(
  ['#766ac4','#453e79','#54303b','#8d4852','#e89664','#b96146'],
  ['#498894','#275268','#a5a2ad','#e0d6d6','#ffcb99','#d07a56'])
 
+cast.push(
+ ['#3c8392','#244657','#512b39','#a64955','#f7b180','#bf6847'],
+ ['#a05279','#6d3857','#cdd9dc','#faf7dd','#ac6b49','#874531'],
+ ['#ba5041','#902f30','#2d233e','#79517a','#fbc697','#cf8355'],
+ ['#84aa64','#406451','#c2623a','#ffab55','#ffd19a','#bb644e'])
 const smiles=['#ff936f','#e88869','#f98773','#f48777']
 function actor(x,y,id,walk,carry=false,seated=false){
  let [c,d,h,l,f,s]=cast[id],k='#332135',w='#fff4dc',blush=smiles[id%4]
@@ -254,6 +259,12 @@ function actor(x,y,id,walk,carry=false,seated=false){
  O(u,z,3,2,h);B(u-2,z-2,3,1,l)
  }
  if([3,11].includes(id))for(let a of [-1,1]){O(x+a*8,v-6,4,4,k);O(x+a*8,v-6,3,3,h);B(x+a*8-2,v-8,3,1,l);B(x+a*8-2,v-4,4,2,id===3?gold:pink)}
+ if(id===15||id===17){
+  B(x-10,v-7,21,5,c);B(x-8,v-9,17,3,d);B(x-11,v-3,23,2,cream)
+  B(x+4,v-7,3,3,gold)
+ }
+ if(id===16){O(x,v-10,5,4,h);B(x-4,v-8,9,2,pink)}
+ if(id===18){for(let a of [-1,1])O(x+8*a,v-6,4,4,h)}
  if(id===10){O(x+8,v-7,4,4,k);O(x+8,v-7,3,3,h);B(x+5,v-7,2,4,pink);B(x-7,v-5,13,2,cream)}
  if(id===4){B(x-1,v-10,3,4,h);B(x+2,v-11,2,2,l)}
  if(id===8){B(x-6,v-9,13,2,mint);for(let a of [-1,1]){B(x+9*a-1,v-6,3,7,mint);O(x+10*a,v+1,2,4,k);B(x+10*a-1,v-2,3,6,mint)}}
@@ -308,7 +319,80 @@ const mod=(n,k=4)=>(n%k+k)%k
 const asks=projects.map(r=>[r.question,r])
 const shortName=r=>r.name.length>23?r.name.slice(0,22)+'…':r.name
 function get(n){return jobs.get(n)||asks[mod(n,record?Math.min(4,asks.length):asks.length)][1]}
-function steam(x,y){for(let i=0;i<3;i++){let z=(t*10+i*5)%15;B(x+i*4+Math.sin(z*.5)*2,y-z,2,3,'#fff4da90')}}
+function steam(x,y){
+ for(let i=0;i<3;i++){
+  let age=mod(t*12+i*7,21)
+  for(let j=0;j<6;j++){
+   let h=age-j
+   if(h>0)B(x+i*5+Math.sin(h*.38+i+t*2)*(1+h/9),y-h,2,1,h<12?'#fff5daba':'#fff5da58')
+  }
+ }
+}
+function thread(x,y,u,v,sag,color){
+ const steps=Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-y),1))
+ for(let i=0;i<=steps;i++){
+  const q=i/steps
+  B(x+(u-x)*q,y+(v-y)*q+sag*4*q*(1-q),1,2,color)
+ }
+}
+function toss(x,q){
+ const height=4*q*(1-q),y=82-61*height,w=9+5*q
+ O(x,85,12-5*height,5-3*height,'#60253880')
+ for(const sign of [-1,1]){
+  let u=x+sign*10,v=78-19*Math.min(1,height*3)
+  thread(x+sign*7,61,u,v,2,white);O(u,v,3,2,'#ffbc89')
+ }
+ const angle=q*Math.PI*2,flat=2+5*Math.abs(Math.cos(angle))
+ O(x,y+1,w,flat,'#b96d36');O(x,y,w,flat,cream)
+ O(x,y-1,w-2,Math.max(1,flat-1),white)
+ B(x+Math.cos(angle)*6,y+Math.sin(angle)*flat*.65,3,1,honey)
+ for(let i=0;i<6;i++)B(x+(i%2?1:-1)*(10+i+4*q),y+i+7,1,1,white)
+}
+function bite(x,y,b,duo,h,id){
+ const side=duo?(h?1:-1):1
+ const phase=mod((b-14)*(0.55+id%3*.055)+h*.5,1)
+ const lift=Math.min(1,phase/.48),z=lift*lift*(3-2*lift)
+ const origin=x+side*5,mouth=x+(duo?side*14:0)
+ const px=origin+(mouth-origin)*z,py=y-4-19*z
+ if(phase<.56){
+  if(lift<.82){
+   thread(origin,y-3,px,py,4*z,cheese)
+   thread(origin+3,y-2,px+2,py,6*z,white)
+  }
+  O(px+side*4,py+1,2,2,'#ffbb82')
+  B(px-4,py-2,9,2,crust);B(px-3,py,7,2,gold);B(px-1,py+2,3,2,cheese);B(px,py,2,1,red)
+ }else if(phase<.85){
+  for(const d of [-1,1]){B(mouth+d*4-1,y-27,3,3,'#ffce99');B(mouth+d*4-1,y-26,3,1,ink)}
+  O(mouth,y-23,1,1+Math.sin(phase*42),'#90383a')
+ }
+}
+function settle(x,y,b){
+ const sign=x<192?1:-1,xx=x+sign*30
+ if(b>=22&&b<26.55){
+  const yy=y-9+Math.min(1,(b-22)*3)*4
+  B(xx-6,yy,13,14,ink);B(xx-5,yy-1,11,13,white)
+  for(let i=0;i<3;i++)B(xx-3,yy+2+i*3,7,1,i===2?rust:oak)
+  if(b>24){
+   const v=y+4-18*Math.max(0,1-(b-24)*2)**2
+   O(xx-sign*10,v+1,4,3,oak);O(xx-sign*10,v,3,2,gold);B(xx-sign*10-2,v-1,3,1,white)
+  }
+ }
+ if(b>=25.4&&b<27.35){
+  const q=Math.max(0,(b-26.45)/.9)
+  for(let i=0;i<6;i++)if(q<i/8+.12)B(x+sign*(i*5-2),y+(i%3)*3-4,2,1,crust)
+  if(q>0){
+   const u=x+sign*(21+9*q+5*Math.sin(q*12)),v=y+Math.sin(q*13)*4
+   thread(x+sign*40,y-10,u,v,1,white)
+   thread(x+sign*40,y-9,u,v+1,1,cream)
+   B(u-7,v-3,15,7,ink);B(u-6,v-4,13,7,mint);B(u-4,v-3,9,2,white)
+   O(u+sign*4,v-4,3,2,'#ffbb82')
+   for(let i=0;i<3;i++){
+    let xx=u-sign*(10+i*4),yy=y-7+i*6
+    B(xx-2,yy,5,1,white);B(xx,yy-2,1,5,white)
+   }
+  }
+ }
+}
 
 const dishes={'C#':['Pesto','#367349','#8eb950',1],Python:['Margherita','#b72e25','#fb5732',0],HTML:['Bianca','#ecb979','#fff3c6',2],C:['Diavola','#a42430','#e54c25',0],SystemVerilog:['Funghi','#9b6045','#e6b16b',2]}
 function dish(r){
@@ -318,7 +402,8 @@ function dish(r){
  const sauces=[['#c99641','#ffe195'],['#994023','#f4894d'],['#386248','#9dbc65'],['#944563','#e59882'],['#b4754a','#ffcc92']]
  return [r.flavor,...sauces[seed%sauces.length],seed%3]
 }
-function pie(x,y,r,f=1,stage=3,scale=1){
+const toppingSpots=[[-6,-3],[1,-5],[7,-2],[-7,2],[0,0],[5,4],[-2,5]]
+function pie(x,y,r,f=1,stage=3,scale=1,placed=7){
  let [name,sauce,light]=dish(r),count=r.commits<10?4:r.commits<30?6:8
  x=R(x);y=R(y)
  g.save();g.translate(x,y);g.scale(scale,scale);x=y=0
@@ -326,13 +411,13 @@ function pie(x,y,r,f=1,stage=3,scale=1){
  for(let i=0;i<18;i++){let a=i*.349;B(13*Math.cos(a),9*Math.sin(a)-1,2,1,i%3?white:crust)}
  if(stage){O(0,0,11,8,sauce);O(0,-1,10,7,light)}
  if(stage>=2){
- for(let [u,v] of [[-6,-3],[1,-5],[7,-2],[-7,2],[0,0],[5,4],[-2,5]]){
+ for(let [u,v] of toppingSpots.slice(0,placed)){
  if(name==='Diavola'){O(u,v,3,2,'#952038');O(u,v-1,2,1,red);B(u-1,v-1,1,1,cream)}
  else if(name==='Bianca'||name==='Funghi'){B(u-1,v,2,3,oak);O(u,v-1,2,1,'#854637');B(u-1,v-2,3,1,honey)}
  else{O(u,v,2,2,white);B(u-1,v+1,3,1,'#ffdb93');if(name==='Pesto')O(u+2,v-1,1,1,red)}
  }
- for(let [u,v] of [[-3,-3],[4,1],[-4,3],[6,-5]]){B(u,v,3,2,name==='Diavola'?gold:leaf);B(u+1,v-1,2,1,lime)}
- for(let [idx,[,color,num]] of spices(r).entries())for(let z=0;z<num;z++){let a=idx*2.1+z*.66;B(8*Math.cos(a),5*Math.sin(a),2,1,color)}
+ if(placed===7)for(let [u,v] of [[-3,-3],[4,1],[-4,3],[6,-5]]){B(u,v,3,2,name==='Diavola'?gold:leaf);B(u+1,v-1,2,1,lime)}
+ if(placed===7)for(let [idx,[,color,num]] of spices(r).entries())for(let z=0;z<num;z++){let a=idx*2.1+z*.66;B(8*Math.cos(a),5*Math.sin(a),2,1,color)}
  if(stage===3)for(let j=0;j<count;j++)for(let d=0;d<13;d++){let a=j*6.283/count+.28;B(d*Math.cos(a),d*.74*Math.sin(a),1,1,'#63271e80')}
  }
  if(f<1)for(let i=-15;i<=15;i++)for(let j=-12;j<=13;j++)if(i*i/235+j*j/175<=1&&mod(Math.atan2(j,i),6.283)>f*6.283)B(i,j,1,1,white)
@@ -397,10 +482,14 @@ function kitchen(n,a){
  else if(a<8){
  let travel=Math.max(0,(a-7.3)/.7),v=84-50*travel
  if(a>=7.3){B(x-2,v,5,27,oak);O(x,v,16,11,honey)}
- pie(x,v,r,1,a<6.55?0:a<6.9?1:2,Math.min(1,.58+(a-5.35)*.82))
- if(a<5.95){B(227,78,2,15,rust);O(228,78,4,3,oak);O(228,78,3,2,light);let h=81+Math.sin(a*14)*6;B(188,h,39,3,rust);B(194,h-2,27,6,honey);B(194,h-1,27,1,cream);for(let d of [-1,1])O(x+d*16,h,2,2,'#ffbf89')}
- else if(a<6.55){let q=(a-5.95)/.6;O(x,84,R(10*q),R(7*q),light);arm(x+21*Math.max(0,1-5*q)+8*q*Math.sin(q*8),84-6*Math.max(0,1-5*q)+5*q*Math.cos(q*8),true)}
- else if(a<7){arm(x+wave*8,81,false);label(207,34,r.commits+(r.commits===1?' commit ':' commits ')+'• '+(r.commits<10?4:r.commits<30?6:8)+' slices')}
+ if(a<5.95){toss(x,(a-5.35)/.6);return}
+ const progress=Math.max(0,Math.min(7,(a-6.55)*7/.45))
+ pie(x,v,r,1,a<6.55?0:2,1,Math.floor(progress))
+ if(a<6.55){let q=(a-5.95)/.6;O(x,84,R(10*q),R(7*q),light);arm(x+21*Math.max(0,1-5*q)+8*q*Math.sin(q*8),84-6*Math.max(0,1-5*q)+5*q*Math.cos(q*8),true)}
+ else if(a<7){
+ let [dx,dy]=toppingSpots[Math.min(6,Math.floor(progress))],drop=progress%1
+ arm(x+dx,69,false);ingredient(x+dx,69+(15+dy)*drop*drop,kind)
+ label(207,34,r.commits+(r.commits===1?' commit ':' commits ')+'• '+(r.commits<10?4:r.commits<30?6:8)+' slices')}
  else if(a<7.3){
  let opts=spices(r),phase=(a-7)*opts.length/.3,[txt,col]=opts[Math.floor(phase)]||opts[0],u=x+Math.sin(phase*7)*5
  label(x,34,txt,cream);arm(u,69,false);B(u-3,65,7,9,ink);B(u-2,66,5,5,col);B(u-2,72,5,2,white)
@@ -512,6 +601,7 @@ function pantry(){
  B(139,231,106,26,ink);B(141,233,102,21,'#843c36');B(141,233,102,1,gold)
  labels.push([192,247,'← Back to tables',white,18])
 }
+const group=[[2],[3,10],[5],[9,7],[12],[4,11],[14],[6,13],[15],[16,17],[18],[15,16]]
 function frame(time){
  if(storage){
   t=time;hits=[];labels=[];pantry();present()
@@ -520,7 +610,19 @@ function frame(time){
  let player=null;t=time;hits=[];labels=[];g.drawImage(floor,0,0)
  let n=Math.floor(t/10),a=t-10*n
  if(!record)for(const slot of jobs.keys())if(slot<n-3)jobs.delete(slot)
- let cook=a<5.5?a*7/5.5:a<7.8?7+(a-5.5)*.3/2.3:7.3+(a-7.8)*2.7/2.2
+ let cook=a<4.9?a*6.55/4.9:a<6.5?6.55+(a-4.9)*.45/1.6:a<7.8?7+(a-6.5)*.3/1.3:7.3+(a-7.8)*2.7/2.2
+ // The bottom threshold is the guest entrance. The pantry has its own door.
+ const opening=Math.min(1,Math.max(0,(a-7.6)*2,(3.5-a)*2))
+ B(157,252,70,12,ink);B(159,254,66,10,'#32283c')
+ for(let i=0;i<3;i++)B(164,255+i*4,56,1,'#605265')
+ for(const side of [-1,1]){
+  let edge=192+side*opening*31
+  B(side<0?159:edge,255,33-opening*31,7,oak)
+  B(edge-1,254,2,10,gold)
+  B(191+side*33,249,4,15,oak)
+  B(191+side*33,249,4,3,cream)
+  if(opening<.8)B(edge+side*4,258,2,2,ink)
+ }
  kitchen(n,cook)
  if(cook>=9||a<.6){
  let f=a<.6?1:Math.min(1,(cook-9)/.65),u=295-10*f,v=33+51*f
@@ -534,38 +636,48 @@ function frame(time){
  for(let h=0;h<=(duo?1:0);h++){
  let u=x+(duo?(h?14:-14):0),v=y-10,cx=192+(x-192)*Math.max(0,q*2-1)+(duo?(h?14:-14):0),cy=295+(v-295)*Math.min(1,q*2)-6*Math.max(0,Math.min(1,(1-q)*9))*Math.min(1,q*2)
  if(jobs.has(m))player=[cx,cy]
- const group=[[2],[3,10],[5],[9,7],[12],[4,11],[14],[6,13]]
- human(cx,cy,jobs.has(m)?8:group[mod(m,record?4:8)][h],q<1,x,y)
+
+ human(cx,cy,jobs.has(m)?8:group[mod(m,record?4:group.length)][h],q<1,x,y)
  if(q===1&&b<14){v-=5;B(u-6,v-5,13,8,ink);B(u-5,v-5,11,7,white);B(u,v-5,1,7,oak);for(let i=0;i<3;i++)for(let z of [-4,2])B(u+z,v-4+i*2,3,1,'#987765')}
- if(b>=14&&b<25.4){let q=(b*.65+h*.5)%1;let z=Math.sin(q*Math.PI);if(z>.22){let px=u+7-6*z,py=v-6-8*z;B(px-2,py+1,5,3,'#f0a574');B(px-3,py-1,7,2,crust);B(px-2,py-3,5,2,gold);B(px,py-4,1,1,red)}}
+ if(duo&&q===1&&b>7&&b<12&&h===Math.floor(b)%2){
+  O(u,y-23,2,1+Math.sin(b*24),'#852f34')
+  for(let j=0;j<3;j++)if(b%1>j*.2)O(u+(h?-1:1)*(12+j*3),y-31-j,1,1,cream)
+ }
+ }
+ if(duo&&b>8&&b<11.6){
+  const chatting=b<9.8,lines=mod(m,4)===1?['Split it?','Only the bill!']:['One more slice?','I saved room.']
+  label(x+(chatting?-16:16),y-43,lines[chatting?0:1],cream,ink)
  }
  if(b>=17&&b<20.5&&mod(m,record?4:5)!==2)label(x,y-(jobs.has(m)?55:43),remark(r,m),white,'#A32664');if(b>=-3.9&&b<2)label(x,y-(jobs.has(m)?55:43),jobs.has(m)?shortName(r)+', please!':asks[mod(m,record?Math.min(4,asks.length):asks.length)][0],white,'#006564')
  if(b>=14&&b<26){
  O(x,y+1,18,12,ink);O(x,y,17,12,white);if(b<25.4)pie(x,y,r,1-Math.floor((b-14)/2)/6);if(b<17)steam(x-4,y-8)
  ticket(x,y,r)
-
+ if(b<25.4)for(let h=0;h<(duo?2:1);h++)bite(x,y,b,duo,h,mod(m,4))
  }
+ settle(x,y,b)
  }
  let [tx,ty]=seats[mod(n-1)],[sx,sy]=seats[mod(n+1)],dest=tx<192?149:235,ask=sx<192?149:235
 
 
  let [cx,cy]=seats[mod(n-2)],clear=cx<192?149:235
- let [u,v]=path(a,[[0,285,129],[1,285,129],[2.1,192,132],[3.5,dest,ty],[4.25,dest,ty],[5.65,clear,cy],[6.45,clear,cy],[7.5,ask,sy],[8.4,ask,sy],[9.3,192,129],[10,285,129]])
- let moving=a>1&&a<3.5||a>4.25&&a<5.65||a>6.45&&a<7.5||a>8.4
+ let [u,v]=path(a,[[0,285,129],[1,285,129],[2.1,192,132],[3.5,dest,ty],[4.25,dest,ty],[5.65,clear,cy],[6.06,clear,cy],[6.45,clear+(cx<192?-16:16),cy],[7.35,clear+(cx<192?-16:16),cy],[8.38,ask,sy],[8.85,ask,sy],[9.3,192,129],[10,285,129]])
+ let moving=a>1&&a<3.5||a>4.25&&a<5.65||a>7.35&&a<8.38||a>8.85
  waiter(u,v,moving,true)
  if(a<.6){B(u-5,v-8,11,7,white);B(u-4,v-6,R(8*a/.6),1,rust)}
  if(a>=.6&&a<4){
  let lift=Math.min(1,(a-.6)/.4),drop=Math.max(0,(a-3.5)*2),side=tx<192?-1:1
  let px=u+side*20*lift*(1-drop)+(tx-dest)*drop,py=v-45+34*lift+11*drop
- B(u+(side<0?-16:9),v-12,7,3,white);O(px,py+3,17,11,ink);O(px,py+1,17,11,'#acb9bb');pie(px,py,get(n-1))
+ if(moving){px+=Math.sin(a*10)*1.5;py+=Math.sin(a*19)*1.4}
+ B(u+(side<0?-16:9),v-12,7,3,white);B(px-19,py+6,39,3,ink);B(px-18,py+6,37,1,honey);O(px,py+3,17,11,ink);O(px,py+1,17,11,'#acb9bb');pie(px,py,get(n-1))
  }else if(a>=4&&a<6){
  let sign=clear<192?-1:1
  B(u+sign*9-4,v-10,9,9,ink);B(u+sign*9-3,v-9,7,7,white);B(u+sign*9-3,v-5,7,1,red)
  }else if(a>=6){
  let q=Math.min(1,(a-6)/.45),z=Math.max(0,(a-9.5)*2),side=clear<192?-1:1
- let px=(cx+(u+side*18-cx)*q)*(1-z)+316*z,py=(cy+(v-7-cy)*q)*(1-z)+83*z
+ const tuck=Math.min(1,Math.max(0,(a-6.1)/.35),Math.max(0,(7.65-a)/.3))
+ let px=(cx+(u+side*(18-37*tuck)-cx)*q)*(1-z)+316*z,py=(cy+(v-7-cy)*q)*(1-z)+83*z
  O(px,py+2,16,8,'#766478');O(px,py,16,8,white);O(px,py,12,5,'#dfcbb4');B(px-4,py,2,1,crust);B(px+3,py-2,2,1,rust)
- if(a>=7.4&&a<8.6){
+ if(a>=8.32&&a<8.9){
  let xx=u-side*11
  B(xx-6,v-16,13,15,ink);B(xx-5,v-15,11,13,white)
  for(let i=0;i<3;i++)B(xx-3,v-13+i*3,7,1,oak)

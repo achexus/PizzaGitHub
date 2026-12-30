@@ -32,8 +32,8 @@ with sync_playwright() as pw:
         page.goto('https://achexus.github.io/PizzaGitHub/')
         page.evaluate('pending')
         page.evaluate('''()=>{
-            for(let i=0;i<projects.length;i++){
-                for(const t of [0,1,3.2,6.8,7.1,8.5,9.7])frame(i*10+t)
+            for(let i=0;i<Math.max(12,projects.length);i++){
+                for(const t of [0,1,3.2,4.22,5.1,6.8,7.1,8.5,9.7])frame(i*10+t)
             }
         }''')
         assert page.evaluate('ranking.length===0')
