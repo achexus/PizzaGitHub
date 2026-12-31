@@ -22,8 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests pillow playwright
+      - run: pip install -r requirements.txt
       - run: playwright install --with-deps chromium
+      - uses: actions/configure-pages@v5
+        id: pages
       - run: python fetch.py
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,8 +33,11 @@ jobs:
           python check_menu.py
           python build.py
           mkdir site
-          cp index.html night.gif receipt.gif data.json site/
+          cp LICENSE index.html night.gif receipt.gif data.json site/
           cp -r orders site/
+          python profile_snippet.py
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

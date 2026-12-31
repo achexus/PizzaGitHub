@@ -1,8 +1,39 @@
-# achexus · Night Shift
+# PizzaGitHub · Night Shift
+
+Turn your public GitHub projects into a pixel-art pizzeria. Each repository gets a pizza, each table links to a project, and a street cat wanders between orders.
+
+[Use this template](https://github.com/achexus/PizzaGitHub/generate) · [Live demo](https://achexus.github.io/PizzaGitHub/) · [GPL-3.0-only](LICENSE)
 
 [![Night Shift pizzeria](night.gif)](https://achexus.github.io/PizzaGitHub/)
 
-[Enter the pizzeria](https://achexus.github.io/PizzaGitHub/)
+## Set up your own pizzeria
+
+1. Select **Use this template → Create a new repository**. Create a public repository on your account, keep the main branch and choose a name different from your username.
+2. In the new repository, open **Settings → Pages** and choose **GitHub Actions** as the source. Enable workflows under **Actions** if prompted.
+3. Open **Actions → Night Shift → Run workflow** on main. Wait for the deployment to pass.
+4. Copy the HTML from the workflow summary or open **profile.txt** at the root of your published site. Paste it into your profile README. The profile itself is never edited by the workflow.
+
+The checked-in preview and data are demo files. Your Pages build fetches fresh projects and creates its own links. At least one eligible repository with a commit is required. The template repository itself counts if public and eligible.
+
+## Customize
+
+Edit [config.yml](config.yml) and push to main. All settings are public. Keep credentials out of this file.
+
+| Setting | Options |
+| --- | --- |
+| owner | auto uses the Actions repository owner or the local GitHub origin. A GitHub login also works. |
+| restaurant.name | Browser title, up to 48 characters |
+| restaurant.theme | classic or ocean |
+| cat.enabled | true or false |
+| cat.name | Up to 18 characters, used for the tooltip and profile button |
+| cat.color | orange, gray or cream |
+| pizza.dynamic_size | Set to false for uniform pizza sizes |
+| pizza.framework_toppings | Set to false to omit technology toppings |
+| pizza.golden_plate | Set to false to use only the regular plates |
+
+Copy the profile block again after changing the cat name or visibility. The scheduled build runs every six hours. Use **Run workflow** to refresh sooner.
+
+## Play
 
 Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap Lokum as she walks around the restaurant. One heart appears on the first tap. Every 50 taps adds another, up to five. The count is saved in your browser. The profile’s Pet Lokum button opens the restaurant without counting a pet. The GIF is a silent, noninteractive preview.
 
@@ -33,7 +64,7 @@ C# makes Pesto, Python makes Margherita, HTML makes Bianca, C makes Diavola and 
 
 ## Rebuild with Python 3.12
 
-    pip install requests pillow playwright
+    python -m pip install -r requirements.txt
     playwright install chromium
     python fetch.py
     python check_menu.py
@@ -46,7 +77,7 @@ Edit template.html before rebuilding. To publish the static version, select GitH
 
 Once this project is on the default branch of a GitHub repository with Actions enabled and Pages configured for GitHub Actions, Night Shift is scheduled for 00:17, 06:17, 12:17 and 18:17 UTC. Run it manually for an immediate rebuild. The workflow uses the built-in GitHub token. No AI service or AI key is required.
 
-Each run reads the public repositories owned by achexus. The menu excludes forks, archived repositories, the profile repository and repositories with no commits. Projects without detected languages serve Focaccia. See catalog.py for language recipes, project questions and jokes. Summaries use metadata and the opening lines of README.md on the default branch. Text selection is heuristic and does not translate arbitrary languages. Missing README files fall back to available metadata.
+Each run reads the public repositories owned by the configured account. The menu excludes forks, archived repositories, the profile repository and repositories with no commits. Projects without detected languages serve Focaccia. See catalog.py for language recipes, project questions and jokes. Summaries use metadata and the opening lines of README.md on the default branch. Text selection is heuristic and does not translate arbitrary languages. Missing README files fall back to available metadata.
 
 - NEW marks repositories created within 14 days of the refresh.
 - Chef’s Special marks the most recently pushed menu project.
@@ -57,4 +88,12 @@ The animation features up to four recent projects. The interactive restaurant cy
 
 ## Profile receipt
 
-Each of the four featured project names has its own link. The row images and their matching redirects in orders/ are generated from the same projects. The highlight and table pointer follow the newest plate on a 64-second loop. GitHub can load or cache the images independently, so the timing may drift after a pause. The menu heading opens all projects. The four table buttons open the restaurant and mark the corresponding seat for four seconds.
+Each of the four featured project names has its own link. The row images and their matching redirects in orders/ are generated from the same projects. The highlight and table pointer follow the newest plate on a 64-second loop. GitHub can load or cache the images independently, so the timing may drift after a pause. The menu heading opens all projects.
+
+## Contributing
+
+Edit template.html for the restaurant, catalog.py for recipes and profile_snippet.py for the profile block. Run the rebuild steps above before opening a pull request. If local API requests hit a rate limit, fetch.py accepts GH_TOKEN from the environment. Actions supplies its own token.
+
+## License
+
+Copyright (C) achexus. PizzaGitHub is distributed under the [GNU General Public License version 3 only](LICENSE).

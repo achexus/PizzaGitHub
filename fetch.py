@@ -1,7 +1,9 @@
 from catalog import prepare, summarize, detect_toppings
 from pathlib import Path
 import requests,json,os,datetime
-user='achexus'
+from settings import settings
+config=settings()
+user=config['owner']
 def get(path):
  r=requests.get('https://api.github.com/'+path,timeout=20,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']} if os.getenv('GH_TOKEN') else {})
  r.raise_for_status()
@@ -52,13 +54,13 @@ def enrich(project):
   if lang in langs:
    paths.append(file)
  manifests=[raw_text(project['name'],file) for file in paths]
- project['toppings']=detect_toppings(project,readme,manifests)
+ project['toppings']=detect_toppings(project,readme,manifests) if config['pizza']['framework_toppings'] else {}
  project['summary']=summarize(project,readme)
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(max_workers=4) as pool:
  list(pool.map(enrich,p))
 focus=p[0]
-d=dict(stats=stats,projects=p,count=len(repos),time=now.isoformat(),focus=focus,events=len(events),push=sum(e['type']=='PushEvent' for e in events),active=sorted(set(e['repo']['name'] for e in events)))
+d=dict(config=config,stats=stats,projects=p,count=len(repos),time=now.isoformat(),focus=focus,events=len(events),push=sum(e['type']=='PushEvent' for e in events),active=sorted(set(e['repo']['name'] for e in events)))
 print(d['focus']['name'],len(events))
 temp=Path('data.json.tmp')
 temp.write_text(json.dumps(d,ensure_ascii=True),encoding='utf8')

@@ -27,11 +27,19 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda err:errors.append(str(err)))
         fixture=dict(data,projects=projects,focus=projects[0])
-        html=Path('template.html').read_text('utf8').replace('DATAJSON',json.dumps(fixture))
-        page.route('https://achexus.github.io/PizzaGitHub/*', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
+        fixture['config']=json.loads(json.dumps(data['config']))
+        fixture['config']['cat']['enabled']=True
+        fixture['config']['pizza'].update(dynamic_size=True,golden_plate=True)
+        if projects is extra:
+            fixture['config']['owner']='example'
+            fixture['config']['restaurant']['theme']='ocean'
+            fixture['config']['cat'].update(name='Pepper',color='gray')
+        html=Path('template.html').read_text('utf8').replace('DATAJSON',json.dumps(fixture).replace('<',r'\u003c'))
+        page.route('https://example.github.io/pizza/*', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
         requests=[]
         page.on('request',lambda request:requests.append(request.url))
-        page.goto('https://achexus.github.io/PizzaGitHub/')
+        page.goto('https://example.github.io/pizza/')
+        assert page.title()==fixture['config']['owner']+' • '+fixture['config']['restaurant']['name']
         page.evaluate('pending')
         page.evaluate('''()=>{
             for(let i=0;i<Math.max(12,projects.length);i++){
@@ -78,7 +86,7 @@ with sync_playwright() as pw:
         page.reload()
         page.evaluate('pending')
         assert page.evaluate('ranking[0][1]===1')
-        page.goto('https://achexus.github.io/PizzaGitHub/#join')
+        page.goto('https://example.github.io/pizza/#join')
         page.wait_for_function('menu.open && !storage',timeout=3000)
         assert page.evaluate('ranking[0][0]===projects[0].name')
         if len(projects)>1:
@@ -86,12 +94,12 @@ with sync_playwright() as pw:
             page.locator('section button').nth(1).click()
             page.evaluate('pending')
             assert page.evaluate('ranking.length===2 && ranking.every(row=>row[1]===1)')
-        page.goto('https://achexus.github.io/PizzaGitHub/#pantry')
+        page.goto('https://example.github.io/pizza/#pantry')
         page.wait_for_function('storage && !menu.open',timeout=3000)
         for seat in range(1,5):
-            page.goto(f'https://achexus.github.io/PizzaGitHub/#table-{seat}')
+            page.goto(f'https://example.github.io/pizza/#table-{seat}')
             page.wait_for_function(f'!storage && !menu.open && selectedSeat===seats[{seat-1}]',timeout=3000)
-        page.goto('https://achexus.github.io/PizzaGitHub/?view=lokum')
+        page.goto('https://example.github.io/pizza/?view=lokum')
         assert page.evaluate('!menu.open && !storage && petCount===1')
         for total in [49,50,51,99,100,150,199,200,250,300]:
             actual=page.evaluate('''target=>{

@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Achexus • Night Shift</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Night Shift</title>
 <style>
 *{box-sizing:border-box}body{background:#0d1117;color:#ffe7bc;margin:0;min-height:100dvh;display:grid;place-items:center;font: bold 15px monospace}main{width:min(100%,1100px);position:relative}canvas{touch-action:manipulation;display:block;width:100%;image-rendering:pixelated;cursor:pointer}dialog{width:min(94%,600px);max-height:90dvh;padding:0;background:#211c2a;color:#fff4de;border:3px solid #eaa55d;border-radius:0;box-shadow:0 6px #683839,0 24px 80px #0009;font:16px/1.4 Consolas,'Courier New',monospace;scrollbar-color:#946451 #211c2a}
 dialog::backdrop{background:#070817bc}
@@ -46,7 +46,7 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
  section button{grid-column:2;justify-self:start;padding:10px 18px}
 }
 </style>
-<main><canvas width=768 height=528 aria-label="Tap Lokum to pet her, a pizza to open its project, or the restaurant to order."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
+<main><canvas width=768 height=528 aria-label="Tap a pizza to open its project or the restaurant to order."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
 <dialog aria-labelledby="menu-title">
 <header><button id=close aria-label="Close menu" autofocus>×</button>
 <h2 id=menu-title>Join a table</h2>
@@ -58,7 +58,11 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 <p>Ivory plates have no stars. Copper starts at 1, jade at 3 and sapphire at 10. The most starred project gets gold. Ties go to the project with more commits, then alphabetical order.</p></details>
 </dialog>
 <script>
-const data={"stats": {"commits": 414, "stars": 2, "forks": 1}, "projects": [{"name": "PizzaGitHub", "url": "https://github.com/achexus/PizzaGitHub", "desc": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas.", "stars": 0, "date": "2026-12-29T20:16:21Z", "created": "2026-12-29T20:15:47Z", "pushed": "2026-12-31T10:14:09Z", "commits": 15, "topics": [], "lang": {"HTML": 95433, "Python": 24823}, "badges": ["NEW", "Chef\u2019s Special"], "toppings": {"Playwright": "olives"}, "flavor": "Bianca", "question": "What\u2019s in PizzaGitHub?", "joke": "PizzaGitHub to go, please!", "summary": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas."}, {"name": "BlueGamepad", "url": "https://github.com/achexus/BlueGamepad", "desc": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output. Turkish and English.", "stars": 0, "date": "2026-12-19T21:04:06Z", "created": "2026-12-19T21:03:55Z", "pushed": "2026-12-29T18:34:34Z", "commits": 10, "topics": [], "lang": {"C#": 248237, "C++": 2894, "PowerShell": 2671, "CMake": 484, "Python": 475}, "badges": ["NEW"], "toppings": {}, "flavor": "Pesto", "question": "Want to tune a gamepad?", "joke": "Perfectly calibrated crust!", "summary": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output."}, {"name": "Duru", "url": "https://github.com/achexus/Duru", "desc": "Windows i\u00e7in T\u00fcrk\u00e7e sesli metin okuyucu \u00b7 TXT, Markdown, dinleme listeleri ve tek kelimelik odak modu", "stars": 0, "date": "2026-12-21T14:52:01Z", "created": "2026-12-21T14:51:40Z", "pushed": "2026-12-21T14:51:57Z", "commits": 1, "topics": [], "lang": {"HTML": 41400, "Python": 11191, "JavaScript": 3487, "PowerShell": 242, "Batchfile": 113}, "badges": ["NEW"], "toppings": {"edge-tts": "red onion"}, "flavor": "Bianca", "question": "Can it read text aloud?", "joke": "Even the crunch has subtitles!", "summary": "Reads Turkish text and Markdown files aloud on Windows."}, {"name": "mittodo", "url": "https://github.com/achexus/mittodo", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:56:03Z", "created": "2026-05-26T14:49:22Z", "pushed": "2026-12-18T21:00:23Z", "commits": 38, "topics": [], "lang": {"C": 221893, "CMake": 150}, "badges": [], "toppings": {}, "flavor": "Diavola", "question": "What\u2019s in mittodo?", "joke": "mittodo to go, please!", "summary": "Inactive project \u00b7 C"}, {"name": "github-zombie-graph", "url": "https://github.com/achexus/github-zombie-graph", "desc": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game. Track your survival streak, eliminate zombies, and level up your coding rank!", "stars": 1, "date": "2026-08-26T20:12:54Z", "created": "2026-08-15T17:51:26Z", "pushed": "2026-12-17T19:20:56Z", "commits": 47, "topics": ["gamification", "github-actions", "github-api", "profile-readme", "python", "svg-generator", "zombie-survival"], "lang": {"Python": 98899}, "badges": ["House Favorite"], "toppings": {}, "flavor": "Margherita", "question": "Any zombies on the menu?", "joke": "Survived another bite!", "summary": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game."}, {"name": "Zigorta", "url": "https://github.com/achexus/Zigorta", "desc": "Yeni ku\u015faklar i\u00e7in", "stars": 0, "date": "2026-08-14T17:46:31Z", "created": "2026-08-14T17:45:53Z", "pushed": "2026-08-14T17:45:54Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "toppings": {}, "flavor": "Focaccia", "question": "What\u2019s in Zigorta?", "joke": "Zigorta to go, please!", "summary": "View the project files on GitHub."}, {"name": "leet_code_solutions", "url": "https://github.com/achexus/leet_code_solutions", "desc": "Leet code solutions by me.", "stars": 0, "date": "2026-08-13T08:44:11Z", "created": "2026-08-10T19:37:18Z", "pushed": "2026-08-13T08:43:12Z", "commits": 5, "topics": [], "lang": {"C": 1585}, "badges": [], "toppings": {}, "flavor": "Diavola", "question": "Any coding puzzles?", "joke": "Solved in O(1) bites!", "summary": "LeetCode solutions written in C."}, {"name": "hotwheels_tracker", "url": "https://github.com/achexus/hotwheels_tracker", "desc": "hello guys", "stars": 0, "date": "2026-08-07T09:24:39Z", "created": "2026-08-05T21:39:25Z", "pushed": "2026-08-07T09:22:58Z", "commits": 2, "topics": [], "lang": {"Python": 60452}, "badges": [], "toppings": {}, "flavor": "Margherita", "question": "Got any Hot Wheels?", "joke": "That slice went by fast!", "summary": "Explore the Python source on GitHub."}, {"name": "digital-twin-chatbot", "url": "https://github.com/achexus/digital-twin-chatbot", "desc": "Hmmmm...", "stars": 0, "date": "2026-07-27T18:57:00Z", "created": "2026-07-27T16:16:48Z", "pushed": "2026-07-27T18:56:15Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "toppings": {}, "flavor": "Focaccia", "question": "Can I try a chatbot?", "joke": "It said to order seconds!", "summary": "View the project files on GitHub."}, {"name": "recosystem", "url": "https://github.com/achexus/recosystem", "desc": "I am trying something new", "stars": 0, "date": "2026-07-15T20:02:09Z", "created": "2026-07-15T09:17:12Z", "pushed": "2026-07-15T20:01:54Z", "commits": 8, "topics": [], "lang": {"Python": 7325}, "badges": [], "toppings": {"FastAPI": "olives", "Streamlit": "tomatoes"}, "flavor": "Margherita", "question": "What\u2019s in recosystem?", "joke": "recosystem to go, please!", "summary": "This project is an Item-Based Collaborative Filtering recommendation engine that uses the MovieLens 100k dataset to\u2026"}, {"name": "2026_teknofest_piksel", "url": "https://github.com/achexus/2026_teknofest_piksel", "desc": "abandoned", "stars": 1, "date": "2026-08-08T15:35:51Z", "created": "2026-05-21T07:48:31Z", "pushed": "2026-05-25T14:45:14Z", "commits": 4, "topics": [], "lang": {"SystemVerilog": 646627}, "badges": ["House Favorite"], "toppings": {}, "flavor": "Funghi", "question": "What\u2019s in 2026_teknofest_pik\u2026?", "joke": "2026_teknofest_pik\u2026 to go, please!", "summary": "Inactive project \u00b7 SystemVerilog"}, {"name": "streak-league-basket", "url": "https://github.com/achexus/streak-league-basket", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:35:04Z", "created": "2026-02-10T13:56:58Z", "pushed": "2026-02-26T13:52:50Z", "commits": 5, "topics": [], "lang": {"Python": 53623}, "badges": [], "toppings": {}, "flavor": "Margherita", "question": "What\u2019s in streak-league-bask\u2026?", "joke": "streak-league-bask\u2026 to go, please!", "summary": "Inactive project \u00b7 Python"}], "count": 13, "time": "2026-12-31T15:32:25.837076+00:00", "focus": {"name": "PizzaGitHub", "url": "https://github.com/achexus/PizzaGitHub", "desc": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas.", "stars": 0, "date": "2026-12-29T20:16:21Z", "created": "2026-12-29T20:15:47Z", "pushed": "2026-12-31T10:14:09Z", "commits": 15, "topics": [], "lang": {"HTML": 95433, "Python": 24823}, "badges": ["NEW", "Chef\u2019s Special"], "toppings": {"Playwright": "olives"}, "flavor": "Bianca", "question": "What\u2019s in PizzaGitHub?", "joke": "PizzaGitHub to go, please!", "summary": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas."}, "events": 31, "push": 24, "active": ["achexus/Achexus", "achexus/BlueGamepad", "achexus/PizzaGitHub", "achexus/github-zombie-graph", "achexus/mittodo"]}, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
+const data={"config": {"owner": "achexus", "restaurant": {"name": "Night Shift", "theme": "classic"}, "cat": {"enabled": true, "name": "Lokum", "color": "orange"}, "pizza": {"dynamic_size": true, "framework_toppings": true, "golden_plate": true}}, "stats": {"commits": 416, "stars": 2, "forks": 1}, "projects": [{"name": "PizzaGitHub", "url": "https://github.com/achexus/PizzaGitHub", "desc": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas.", "stars": 0, "date": "2026-12-31T15:44:18Z", "created": "2026-12-29T20:15:47Z", "pushed": "2026-12-31T15:36:09Z", "commits": 16, "topics": [], "lang": {"HTML": 95433, "Python": 24823}, "badges": ["NEW", "Chef\u2019s Special"], "toppings": {"Playwright": "olives"}, "flavor": "Bianca", "question": "What\u2019s in PizzaGitHub?", "joke": "PizzaGitHub to go, please!", "summary": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas."}, {"name": "BlueGamepad", "url": "https://github.com/achexus/BlueGamepad", "desc": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output. Turkish and English.", "stars": 0, "date": "2026-12-19T21:04:06Z", "created": "2026-12-19T21:03:55Z", "pushed": "2026-12-29T18:34:34Z", "commits": 10, "topics": [], "lang": {"C#": 248237, "C++": 2894, "PowerShell": 2671, "CMake": 484, "Python": 475}, "badges": ["NEW"], "toppings": {}, "flavor": "Pesto", "question": "Want to tune a gamepad?", "joke": "Perfectly calibrated crust!", "summary": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output."}, {"name": "Duru", "url": "https://github.com/achexus/Duru", "desc": "Windows i\u00e7in T\u00fcrk\u00e7e sesli metin okuyucu \u00b7 TXT, Markdown, dinleme listeleri ve tek kelimelik odak modu", "stars": 0, "date": "2026-12-21T14:52:01Z", "created": "2026-12-21T14:51:40Z", "pushed": "2026-12-21T14:51:57Z", "commits": 1, "topics": [], "lang": {"HTML": 41400, "Python": 11191, "JavaScript": 3487, "PowerShell": 242, "Batchfile": 113}, "badges": ["NEW"], "toppings": {"edge-tts": "red onion"}, "flavor": "Bianca", "question": "Can it read text aloud?", "joke": "Even the crunch has subtitles!", "summary": "Reads Turkish text and Markdown files aloud on Windows."}, {"name": "mittodo", "url": "https://github.com/achexus/mittodo", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:56:03Z", "created": "2026-05-26T14:49:22Z", "pushed": "2026-12-18T21:00:23Z", "commits": 38, "topics": [], "lang": {"C": 221893, "CMake": 150}, "badges": [], "toppings": {}, "flavor": "Diavola", "question": "What\u2019s in mittodo?", "joke": "mittodo to go, please!", "summary": "Inactive project \u00b7 C"}, {"name": "github-zombie-graph", "url": "https://github.com/achexus/github-zombie-graph", "desc": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game. Track your survival streak, eliminate zombies, and level up your coding rank!", "stars": 1, "date": "2026-08-26T20:12:54Z", "created": "2026-08-15T17:51:26Z", "pushed": "2026-12-17T19:20:56Z", "commits": 47, "topics": ["gamification", "github-actions", "github-api", "profile-readme", "python", "svg-generator", "zombie-survival"], "lang": {"Python": 98899}, "badges": ["House Favorite"], "toppings": {}, "flavor": "Margherita", "question": "Any zombies on the menu?", "joke": "Survived another bite!", "summary": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game."}, {"name": "Zigorta", "url": "https://github.com/achexus/Zigorta", "desc": "Yeni ku\u015faklar i\u00e7in", "stars": 0, "date": "2026-08-14T17:46:31Z", "created": "2026-08-14T17:45:53Z", "pushed": "2026-08-14T17:45:54Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "toppings": {}, "flavor": "Focaccia", "question": "What\u2019s in Zigorta?", "joke": "Zigorta to go, please!", "summary": "View the project files on GitHub."}, {"name": "leet_code_solutions", "url": "https://github.com/achexus/leet_code_solutions", "desc": "Leet code solutions by me.", "stars": 0, "date": "2026-08-13T08:44:11Z", "created": "2026-08-10T19:37:18Z", "pushed": "2026-08-13T08:43:12Z", "commits": 5, "topics": [], "lang": {"C": 1585}, "badges": [], "toppings": {}, "flavor": "Diavola", "question": "Any coding puzzles?", "joke": "Solved in O(1) bites!", "summary": "LeetCode solutions written in C."}, {"name": "hotwheels_tracker", "url": "https://github.com/achexus/hotwheels_tracker", "desc": "hello guys", "stars": 0, "date": "2026-08-07T09:24:39Z", "created": "2026-08-05T21:39:25Z", "pushed": "2026-08-07T09:22:58Z", "commits": 2, "topics": [], "lang": {"Python": 60452}, "badges": [], "toppings": {}, "flavor": "Margherita", "question": "Got any Hot Wheels?", "joke": "That slice went by fast!", "summary": "Explore the Python source on GitHub."}, {"name": "digital-twin-chatbot", "url": "https://github.com/achexus/digital-twin-chatbot", "desc": "Hmmmm...", "stars": 0, "date": "2026-07-27T18:57:00Z", "created": "2026-07-27T16:16:48Z", "pushed": "2026-07-27T18:56:15Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "toppings": {}, "flavor": "Focaccia", "question": "Can I try a chatbot?", "joke": "It said to order seconds!", "summary": "View the project files on GitHub."}, {"name": "recosystem", "url": "https://github.com/achexus/recosystem", "desc": "I am trying something new", "stars": 0, "date": "2026-07-15T20:02:09Z", "created": "2026-07-15T09:17:12Z", "pushed": "2026-07-15T20:01:54Z", "commits": 8, "topics": [], "lang": {"Python": 7325}, "badges": [], "toppings": {"FastAPI": "olives", "Streamlit": "tomatoes"}, "flavor": "Margherita", "question": "What\u2019s in recosystem?", "joke": "recosystem to go, please!", "summary": "This project is an Item-Based Collaborative Filtering recommendation engine that uses the MovieLens 100k dataset to\u2026"}, {"name": "2026_teknofest_piksel", "url": "https://github.com/achexus/2026_teknofest_piksel", "desc": "abandoned", "stars": 1, "date": "2026-08-08T15:35:51Z", "created": "2026-05-21T07:48:31Z", "pushed": "2026-05-25T14:45:14Z", "commits": 4, "topics": [], "lang": {"SystemVerilog": 646627}, "badges": ["House Favorite"], "toppings": {}, "flavor": "Funghi", "question": "What\u2019s in 2026_teknofest_pik\u2026?", "joke": "2026_teknofest_pik\u2026 to go, please!", "summary": "Inactive project \u00b7 SystemVerilog"}, {"name": "streak-league-basket", "url": "https://github.com/achexus/streak-league-basket", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:35:04Z", "created": "2026-02-10T13:56:58Z", "pushed": "2026-02-26T13:52:50Z", "commits": 5, "topics": [], "lang": {"Python": 53623}, "badges": [], "toppings": {}, "flavor": "Margherita", "question": "What\u2019s in streak-league-bask\u2026?", "joke": "streak-league-bask\u2026 to go, please!", "summary": "Inactive project \u00b7 Python"}], "count": 13, "time": "2026-12-31T15:44:30.403649+00:00", "focus": {"name": "PizzaGitHub", "url": "https://github.com/achexus/PizzaGitHub", "desc": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas.", "stars": 0, "date": "2026-12-31T15:44:18Z", "created": "2026-12-29T20:15:47Z", "pushed": "2026-12-31T15:36:09Z", "commits": 16, "topics": [], "lang": {"HTML": 95433, "Python": 24823}, "badges": ["NEW", "Chef\u2019s Special"], "toppings": {"Playwright": "olives"}, "flavor": "Bianca", "question": "What\u2019s in PizzaGitHub?", "joke": "PizzaGitHub to go, please!", "summary": "Night Shift \u2014 an interactive pixel pizzeria that turns GitHub projects into pizzas."}, "events": 31, "push": 24, "active": ["achexus/Achexus", "achexus/BlueGamepad", "achexus/PizzaGitHub", "achexus/github-zombie-graph", "achexus/mittodo"]}, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
+const config=data.config, ocean=config.restaurant.theme==='ocean'
+document.title=config.owner+' • '+config.restaurant.name
+const sceneLabel=(config.cat.enabled?'Tap '+config.cat.name+' to pet the cat. ':'')+c.getAttribute('aria-label')
+c.setAttribute('aria-label',sceneLabel)
 const black='#100f20',white='#fff0ca',gold='#ffb44c',red='#fd6254',mint='#53e2ba',blue='#64baff',pink='#ec84ce',colors=[mint,gold,blue,pink,red,'#ac94fc']
 let t=0,hits=[],queue=[],jobs=new Map,record=false
 const crust='#cb692e',cheese='#ffdc73',basil='#429763',brick='#743f40',tile='#263840'
@@ -67,7 +71,7 @@ function recipe(r){let langs=Object.entries(r.lang),total=langs.reduce((a,b)=>a+
 function path(a,p){for(let i=1;i<p.length;i++){let [b,x,y]=p[i-1],[e,u,v]=p[i];if(a<=e){let q=(a-b)/(e-b);return [x+(u-x)*q,y+(v-y)*q]}}}
 const low=document.createElement('canvas');low.width=384;low.height=264
 let g=low.getContext('2d');const R=Math.round,B=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(R(x),R(y),R(w),R(h))},O=(x,y,w,h,k)=>{for(let i=-h;i<=h;i++){let a=R(w*Math.sqrt(1-i*i/(h+.3)**2));B(x-a,y+i,2*a+1,1,k)}}
-const ink='#211929',rust='#934037',oak='#bc6641',honey='#eb9858',cream='#ffdfa2',shade='#150f23',leaf='#357567',lime='#91bc63'
+const ink='#211929',rust=ocean?'#245568':'#934037',oak=ocean?'#368584':'#bc6641',honey=ocean?'#86d7be':'#eb9858',cream='#ffdfa2',shade='#150f23',leaf='#357567',lime='#91bc63'
 let labels=[]
 function label(x,y,s,bg=white,fg=ink,tip=true){
  let w=R(s.length*2.22+7);x=Math.max(w+1,Math.min(383-w,x))
@@ -403,7 +407,7 @@ function dish(r){
  const sauces=[['#c99641','#ffe195'],['#994023','#f4894d'],['#386248','#9dbc65'],['#944563','#e59882'],['#b4754a','#ffcc92']]
  return [r.flavor,...sauces[seed%sauces.length],seed%3]
 }
-const goldWinner=projects.filter(r=>r.stars>0).sort((a,b)=>
+const goldWinner=projects.filter(r=>config.pizza.golden_plate&&r.stars>0).sort((a,b)=>
  b.stars-a.stars||b.commits-a.commits||a.name.localeCompare(b.name,'en'))[0]
 const plates={
  Ivory:['#907263','#e4ba99','#fff6db','#fff0d6'],
@@ -421,7 +425,7 @@ function signature(r){
  const spots=Array.from({length:6},(_,i)=>spot(angle+i*Math.PI/3+(rand()-.5)*.34,6.5+rand()*2))
  spots.push([R(rand()*2)-1,R(rand()*2)-1])
  const herbs=Array.from({length:3},(_,i)=>spot(angle+Math.PI/6+i*2*Math.PI/3,5+rand()*3))
- const scale=.68+.36*Math.min(1,Math.log2(Math.max(1,r.commits))/6)
+ const scale=!config.pizza.dynamic_size?1:.68+.36*Math.min(1,Math.log2(Math.max(1,r.commits))/6)
  const plate=r===goldWinner?'Gold':r.stars>=10?'Sapphire':r.stars>=3?'Jade':r.stars?'Copper':'Ivory'
  const extras=[...new Set(Object.values(r.toppings||{}))]
  const garnish=['tomatoes','spinach','sweet corn','olives','red onion','green peppers']
@@ -576,7 +580,7 @@ const inventory=[
  ['Repositories',data.count],['Total commits',data.stats.commits],['Stars',data.stats.stars],
  ['Forks',data.stats.forks],['Languages',new Set(data.projects.flatMap(p=>Object.keys(p.lang))).size],['Pushes · 30d',data.push]
 ]
-const key='achexus.repoOrders.v1'
+const key=config.owner+'.repoOrders.v1'
 const repoNames=projects.map(r=>r.name)
 let ranking=[],scope='This browser',localCounts={}
 function refreshBadges(){
@@ -593,7 +597,7 @@ function showCounts(counts,source){
  ranking=repoNames.map(name=>[name,counts[name]]).filter(([,n])=>Number.isSafeInteger(n)&&n>0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
  refreshBadges()
- if(storage)c.setAttribute('aria-label','achexus pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
+ if(storage)c.setAttribute('aria-label',config.owner+' pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
 }
 function localOrders(name){
  try{
@@ -628,7 +632,7 @@ function toggleRoom(){
  if(storage)orders()
  door.parentNode.classList.toggle('storage',storage)
  door.setAttribute('aria-label',storage?'Back to tables':'Enter the pantry')
- c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):'Tap Lokum to pet her, a pizza to open its project, or the restaurant to order.')
+ c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):sceneLabel)
  c.style.cursor=storage?'default':'pointer';c.title=''
 }
 door.onclick=toggleRoom
@@ -651,7 +655,7 @@ function pantry(){
  for(let r=26;r>5;r-=5)O(x,26,r,r,'#ffae3110')
  }
  B(98,9,188,30,ink);B(100,11,184,26,oak);B(102,13,180,22,'#244043')
- labels.push([192,28,'achexus  •  PANTRY',cream,22])
+ labels.push([192,28,config.owner+'  •  PANTRY',cream,Math.min(22,Math.floor(1090/(config.owner.length+10)))])
  inventory.forEach(([name,value],i)=>{
  let x=74+i%2*106,y=50+Math.floor(i/2)*55
  B(x-50,y,100,44,ink)
@@ -687,7 +691,7 @@ const catRoute=[
 ]
 // Lokum's sprite is anchored at the paws, with the head on a separate layer.
 let catPosition=null
-const petKey='achexus.lokum.pets.v1'
+const petKey=config.owner+'.lokum.pets.v1'
 const petsPerHeart=50,maxHearts=5
 function savedPets(){
  try{
@@ -717,6 +721,11 @@ function floatingHearts(x,y,age){
  }
  g.restore()
 }
+const fur={
+ orange:['#98412a','#ff9b39','#ffcd69','#df6226'],
+ gray:['#454459','#9e9eb5','#d7dbed','#666783'],
+ cream:['#ae7658','#ffdfa2','#fff5ce','#d69c70']
+}[config.cat.color]
 function streetCat(){
  const phase=mod(t,40),[px,py]=path(phase,catRoute)
  const [nextX,nextY]=path(mod(phase+.04,40),catRoute)
@@ -729,7 +738,7 @@ function streetCat(){
  const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
  const x=R(px),y=R(py)
  catPosition=[x,y-(asleep?8:13)]
- const k='#38202b',d='#98412a',o='#ff9b39',h='#ffcd69',s='#df6226',w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
+ const k='#38202b',[d,o,h,s]=fur,w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
  const b=B, dot=(u,v,color)=>B(u,v,1,1,color)
  const rows=(u,v,lines)=>spr(u,v,lines,{k,d,o,h,s,w,c,p,m})
  function shape(x,y,widths,color,inner,shade){
@@ -881,7 +890,7 @@ function frame(time){
  }
  }
 
- streetCat()
+ if(config.cat.enabled)streetCat()
  if(!record){
  B(163,246,58,18,shade);B(164,247,56,15,'#934137');B(165,248,54,12,'#623039');B(164,247,56,1,honey);B(164,260,56,1,honey)
  labels.push([192,256,'↑ Join',cream])
@@ -908,7 +917,7 @@ function showMenu(){
 document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
-c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
+c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet '+config.cat.name;return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
 c.onclick=e=>{if(storage)return;if(petCatAt(e)){petLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')

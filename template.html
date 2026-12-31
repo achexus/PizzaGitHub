@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Achexus • Night Shift</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Night Shift</title>
 <style>
 *{box-sizing:border-box}body{background:#0d1117;color:#ffe7bc;margin:0;min-height:100dvh;display:grid;place-items:center;font: bold 15px monospace}main{width:min(100%,1100px);position:relative}canvas{touch-action:manipulation;display:block;width:100%;image-rendering:pixelated;cursor:pointer}dialog{width:min(94%,600px);max-height:90dvh;padding:0;background:#211c2a;color:#fff4de;border:3px solid #eaa55d;border-radius:0;box-shadow:0 6px #683839,0 24px 80px #0009;font:16px/1.4 Consolas,'Courier New',monospace;scrollbar-color:#946451 #211c2a}
 dialog::backdrop{background:#070817bc}
@@ -46,7 +46,7 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
  section button{grid-column:2;justify-self:start;padding:10px 18px}
 }
 </style>
-<main><canvas width=768 height=528 aria-label="Tap Lokum to pet her, a pizza to open its project, or the restaurant to order."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
+<main><canvas width=768 height=528 aria-label="Tap a pizza to open its project or the restaurant to order."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
 <dialog aria-labelledby="menu-title">
 <header><button id=close aria-label="Close menu" autofocus>×</button>
 <h2 id=menu-title>Join a table</h2>
@@ -59,6 +59,10 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 </dialog>
 <script>
 const data=DATAJSON, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
+const config=data.config, ocean=config.restaurant.theme==='ocean'
+document.title=config.owner+' • '+config.restaurant.name
+const sceneLabel=(config.cat.enabled?'Tap '+config.cat.name+' to pet the cat. ':'')+c.getAttribute('aria-label')
+c.setAttribute('aria-label',sceneLabel)
 const black='#100f20',white='#fff0ca',gold='#ffb44c',red='#fd6254',mint='#53e2ba',blue='#64baff',pink='#ec84ce',colors=[mint,gold,blue,pink,red,'#ac94fc']
 let t=0,hits=[],queue=[],jobs=new Map,record=false
 const crust='#cb692e',cheese='#ffdc73',basil='#429763',brick='#743f40',tile='#263840'
@@ -67,7 +71,7 @@ function recipe(r){let langs=Object.entries(r.lang),total=langs.reduce((a,b)=>a+
 function path(a,p){for(let i=1;i<p.length;i++){let [b,x,y]=p[i-1],[e,u,v]=p[i];if(a<=e){let q=(a-b)/(e-b);return [x+(u-x)*q,y+(v-y)*q]}}}
 const low=document.createElement('canvas');low.width=384;low.height=264
 let g=low.getContext('2d');const R=Math.round,B=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(R(x),R(y),R(w),R(h))},O=(x,y,w,h,k)=>{for(let i=-h;i<=h;i++){let a=R(w*Math.sqrt(1-i*i/(h+.3)**2));B(x-a,y+i,2*a+1,1,k)}}
-const ink='#211929',rust='#934037',oak='#bc6641',honey='#eb9858',cream='#ffdfa2',shade='#150f23',leaf='#357567',lime='#91bc63'
+const ink='#211929',rust=ocean?'#245568':'#934037',oak=ocean?'#368584':'#bc6641',honey=ocean?'#86d7be':'#eb9858',cream='#ffdfa2',shade='#150f23',leaf='#357567',lime='#91bc63'
 let labels=[]
 function label(x,y,s,bg=white,fg=ink,tip=true){
  let w=R(s.length*2.22+7);x=Math.max(w+1,Math.min(383-w,x))
@@ -403,7 +407,7 @@ function dish(r){
  const sauces=[['#c99641','#ffe195'],['#994023','#f4894d'],['#386248','#9dbc65'],['#944563','#e59882'],['#b4754a','#ffcc92']]
  return [r.flavor,...sauces[seed%sauces.length],seed%3]
 }
-const goldWinner=projects.filter(r=>r.stars>0).sort((a,b)=>
+const goldWinner=projects.filter(r=>config.pizza.golden_plate&&r.stars>0).sort((a,b)=>
  b.stars-a.stars||b.commits-a.commits||a.name.localeCompare(b.name,'en'))[0]
 const plates={
  Ivory:['#907263','#e4ba99','#fff6db','#fff0d6'],
@@ -421,7 +425,7 @@ function signature(r){
  const spots=Array.from({length:6},(_,i)=>spot(angle+i*Math.PI/3+(rand()-.5)*.34,6.5+rand()*2))
  spots.push([R(rand()*2)-1,R(rand()*2)-1])
  const herbs=Array.from({length:3},(_,i)=>spot(angle+Math.PI/6+i*2*Math.PI/3,5+rand()*3))
- const scale=.68+.36*Math.min(1,Math.log2(Math.max(1,r.commits))/6)
+ const scale=!config.pizza.dynamic_size?1:.68+.36*Math.min(1,Math.log2(Math.max(1,r.commits))/6)
  const plate=r===goldWinner?'Gold':r.stars>=10?'Sapphire':r.stars>=3?'Jade':r.stars?'Copper':'Ivory'
  const extras=[...new Set(Object.values(r.toppings||{}))]
  const garnish=['tomatoes','spinach','sweet corn','olives','red onion','green peppers']
@@ -576,7 +580,7 @@ const inventory=[
  ['Repositories',data.count],['Total commits',data.stats.commits],['Stars',data.stats.stars],
  ['Forks',data.stats.forks],['Languages',new Set(data.projects.flatMap(p=>Object.keys(p.lang))).size],['Pushes · 30d',data.push]
 ]
-const key='achexus.repoOrders.v1'
+const key=config.owner+'.repoOrders.v1'
 const repoNames=projects.map(r=>r.name)
 let ranking=[],scope='This browser',localCounts={}
 function refreshBadges(){
@@ -593,7 +597,7 @@ function showCounts(counts,source){
  ranking=repoNames.map(name=>[name,counts[name]]).filter(([,n])=>Number.isSafeInteger(n)&&n>0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
  refreshBadges()
- if(storage)c.setAttribute('aria-label','achexus pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
+ if(storage)c.setAttribute('aria-label',config.owner+' pantry. '+inventory.concat(ranking).map(row=>row.join(' ')).join(', ')+'. '+scope)
 }
 function localOrders(name){
  try{
@@ -628,7 +632,7 @@ function toggleRoom(){
  if(storage)orders()
  door.parentNode.classList.toggle('storage',storage)
  door.setAttribute('aria-label',storage?'Back to tables':'Enter the pantry')
- c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):'Tap Lokum to pet her, a pizza to open its project, or the restaurant to order.')
+ c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):sceneLabel)
  c.style.cursor=storage?'default':'pointer';c.title=''
 }
 door.onclick=toggleRoom
@@ -651,7 +655,7 @@ function pantry(){
  for(let r=26;r>5;r-=5)O(x,26,r,r,'#ffae3110')
  }
  B(98,9,188,30,ink);B(100,11,184,26,oak);B(102,13,180,22,'#244043')
- labels.push([192,28,'achexus  •  PANTRY',cream,22])
+ labels.push([192,28,config.owner+'  •  PANTRY',cream,Math.min(22,Math.floor(1090/(config.owner.length+10)))])
  inventory.forEach(([name,value],i)=>{
  let x=74+i%2*106,y=50+Math.floor(i/2)*55
  B(x-50,y,100,44,ink)
@@ -687,7 +691,7 @@ const catRoute=[
 ]
 // Lokum's sprite is anchored at the paws, with the head on a separate layer.
 let catPosition=null
-const petKey='achexus.lokum.pets.v1'
+const petKey=config.owner+'.lokum.pets.v1'
 const petsPerHeart=50,maxHearts=5
 function savedPets(){
  try{
@@ -717,6 +721,11 @@ function floatingHearts(x,y,age){
  }
  g.restore()
 }
+const fur={
+ orange:['#98412a','#ff9b39','#ffcd69','#df6226'],
+ gray:['#454459','#9e9eb5','#d7dbed','#666783'],
+ cream:['#ae7658','#ffdfa2','#fff5ce','#d69c70']
+}[config.cat.color]
 function streetCat(){
  const phase=mod(t,40),[px,py]=path(phase,catRoute)
  const [nextX,nextY]=path(mod(phase+.04,40),catRoute)
@@ -729,7 +738,7 @@ function streetCat(){
  const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
  const x=R(px),y=R(py)
  catPosition=[x,y-(asleep?8:13)]
- const k='#38202b',d='#98412a',o='#ff9b39',h='#ffcd69',s='#df6226',w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
+ const k='#38202b',[d,o,h,s]=fur,w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
  const b=B, dot=(u,v,color)=>B(u,v,1,1,color)
  const rows=(u,v,lines)=>spr(u,v,lines,{k,d,o,h,s,w,c,p,m})
  function shape(x,y,widths,color,inner,shade){
@@ -881,7 +890,7 @@ function frame(time){
  }
  }
 
- streetCat()
+ if(config.cat.enabled)streetCat()
  if(!record){
  B(163,246,58,18,shade);B(164,247,56,15,'#934137');B(165,248,54,12,'#623039');B(164,247,56,1,honey);B(164,260,56,1,honey)
  labels.push([192,256,'↑ Join',cream])
@@ -908,7 +917,7 @@ function showMenu(){
 document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
-c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
+c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet '+config.cat.name;return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
 c.onclick=e=>{if(storage)return;if(petCatAt(e)){petLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')

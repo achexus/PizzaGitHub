@@ -31,7 +31,7 @@ def make_receipts(page):
     for slot in range(4):
         project = page.evaluate('(slot)=>get(slot)', slot)
         name = project['name']
-        target = 'https://github.com/achexus/' + quote(name, safe='')
+        target = 'https://github.com/' + quote(page.evaluate('config.owner'), safe='') + '/' + quote(name, safe='')
         number = slot + 1
         html = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

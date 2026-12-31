@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright
+      - run: pip install playwright PyYAML
       - run: playwright install --with-deps chromium
+      - run: python check_template.py
       - run: python check_menu.py

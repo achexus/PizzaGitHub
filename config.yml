@@ -1,0 +1,12 @@
+owner: auto
+restaurant:
+  name: Night Shift
+  theme: classic
+cat:
+  enabled: true
+  name: Lokum
+  color: orange
+pizza:
+  dynamic_size: true
+  framework_toppings: true
+  golden_plate: true
