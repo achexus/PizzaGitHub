@@ -602,6 +602,7 @@ function pantry(){
  labels.push([192,247,'← Back to tables',white,18])
 }
 const group=[[2],[3,10],[5],[9,7],[12],[4,11],[14],[6,13],[15],[16,17],[18],[15,16]]
+let selectedSeat=null,showSeatUntil=0
 function frame(time){
  if(storage){
   t=time;hits=[];labels=[];pantry();present()
@@ -691,6 +692,11 @@ function frame(time){
  }
  if(t<until)label(192,124,receipt,mint)
  if(player)playerArrow(...player)
+ if(!record && selectedSeat && performance.now()<showSeatUntil){
+  const [sx,sy]=selectedSeat
+  const side=sx<192?1:-1
+  playerArrow(sx+side*36,sy+17)
+ }
  drawDoor()
  present()
 }
@@ -741,7 +747,10 @@ function run(now){
 run(start)
 function openProfileLink(){
  const target=location.hash
- if(target!=='#join' && target!=='#pantry')return
+ const seat=target.match(/^#table-([1-4])$/)
+ if(!seat && target!=='#join' && target!=='#pantry')return
+ selectedSeat=seat?seats[Number(seat[1])-1]:null
+ showSeatUntil=performance.now()+4000
  if(menu.open)menu.close()
  if(storage!==(target==='#pantry'))toggleRoom()
  if(target==='#join')showMenu()

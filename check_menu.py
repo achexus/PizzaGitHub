@@ -62,6 +62,9 @@ with sync_playwright() as pw:
             assert page.evaluate('ranking.length===2 && ranking.every(row=>row[1]===1)')
         page.goto('https://achexus.github.io/PizzaGitHub/#pantry')
         page.wait_for_function('storage && !menu.open',timeout=3000)
+        for seat in range(1,5):
+            page.goto(f'https://achexus.github.io/PizzaGitHub/#table-{seat}')
+            page.wait_for_function(f'!storage && !menu.open && selectedSeat===seats[{seat-1}]',timeout=3000)
         assert not errors,errors
         page.close()
         print(len(projects),'projects OK')

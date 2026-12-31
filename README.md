@@ -51,4 +51,4 @@ The animation features up to four recent projects. The interactive restaurant cy
 
 ## Profile receipt
 
-The restaurant and receipt run on separate 64-second loops. When plates overlap, the receipt follows the most recently served table. Loading or pausing either GIF separately can shift the timing. The receipt shows the total number of projects on the menu. Each table button opens its featured repository through a static redirect in orders/. Click the receipt to browse the full menu. The site rebuilds the links and both animations together.
+Each of the four featured project names has its own link. The row images and their matching redirects in orders/ are generated from the same projects. The highlight and table pointer follow the newest plate on a 64-second loop. GitHub can load or cache the images independently, so the timing may drift after a pause. The menu heading opens all projects. The four table buttons open the restaurant and mark the corresponding seat for four seconds.
