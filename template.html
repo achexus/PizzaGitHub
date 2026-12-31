@@ -15,7 +15,7 @@ button:active{transform:translateY(2px)}
 #close{float:right;background:#503440;color:#ffedcf;font:bold 22px/1 monospace;padding:8px 13px;box-shadow:none}
 #close:hover{background:#844545}
 section{display:flex;align-items:center;gap:16px;border-bottom:1px dashed #654655;padding:14px 0;margin:0 20px}
-section canvas{width:68px;cursor:default}
+section canvas{width:84px;cursor:default}
 section div{flex:1;min-width:0;overflow-wrap:anywhere}
 strong{font:bold italic 22px Georgia,serif}
 a{color:#89e5d1;text-decoration:none;font-weight:600}
@@ -53,8 +53,9 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 <p>Pick a pizza and press Order. Look for the green arrow above your seat.</p></header>
 <div id="pizzas"></div>
 <details><summary>How does the chef read a repo?</summary>
-<p>Click a project name to open it on GitHub. Each language’s share of the code determines how much goes into the sauce.</p>
-<p>On the default branch, 1–9 commits make 4 slices, 10–29 make 6, and 30 or more make 8. Stars add chili flakes, languages add basil, and code size determines the oregano.</p></details>
+<p>Click a project name to open it on GitHub. The repo name sets the topping pattern. More commits make a bigger pizza, up to 64 commits. Each language’s share of the code determines how much goes into the sauce.</p>
+<p>On the default branch, 1–9 commits make 4 slices, 10–29 make 6, and 30 or more make 8. Stars add chili flakes, languages add basil, and code size determines the oregano.</p>
+<p>Ivory plates have no stars. Copper starts at 1, jade at 3 and sapphire at 10. The most starred project gets gold. Ties go to the project with more commits, then alphabetical order.</p></details>
 </dialog>
 <script>
 const data=DATAJSON, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
@@ -402,26 +403,97 @@ function dish(r){
  const sauces=[['#c99641','#ffe195'],['#994023','#f4894d'],['#386248','#9dbc65'],['#944563','#e59882'],['#b4754a','#ffcc92']]
  return [r.flavor,...sauces[seed%sauces.length],seed%3]
 }
-const toppingSpots=[[-6,-3],[1,-5],[7,-2],[-7,2],[0,0],[5,4],[-2,5]]
+const goldWinner=projects.filter(r=>r.stars>0).sort((a,b)=>
+ b.stars-a.stars||b.commits-a.commits||a.name.localeCompare(b.name,'en'))[0]
+const plates={
+ Ivory:['#907263','#e4ba99','#fff6db','#fff0d6'],
+ Copper:['#753735','#cf6c36','#ffbd87','#fff2d8'],
+ Jade:['#104b4a','#199883','#89ffdc','#f2ffec'],
+ Sapphire:['#292961','#466cc6','#a5dcff','#e6f6ff'],
+ Gold:['#874113','#ffae18','#ffff8a','#ffe4a0']
+}
+function signature(r){
+ let seed=2166136261
+ for(const ch of r.name)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+ const angle=rand()*Math.PI*2
+ const spot=(a,radius)=>[R(radius*Math.cos(a)),R(radius*.71*Math.sin(a))]
+ const spots=Array.from({length:6},(_,i)=>spot(angle+i*Math.PI/3+(rand()-.5)*.34,6.5+rand()*2))
+ spots.push([R(rand()*2)-1,R(rand()*2)-1])
+ const herbs=Array.from({length:3},(_,i)=>spot(angle+Math.PI/6+i*2*Math.PI/3,5+rand()*3))
+ const scale=.68+.36*Math.min(1,Math.log2(Math.max(1,r.commits))/6)
+ const plate=r===goldWinner?'Gold':r.stars>=10?'Sapphire':r.stars>=3?'Jade':r.stars?'Copper':'Ivory'
+ const extras=[...new Set(Object.values(r.toppings||{}))]
+ const garnish=['tomatoes','spinach','sweet corn','olives','red onion','green peppers']
+ const accent=garnish[Math.floor(rand()*garnish.length)]
+ const ingredients=spots.map((_,i)=>i%2===0?dish(r)[0]:accent)
+ extras.slice(0,7).forEach((item,i)=>ingredients[[1,3,5,0,2,4,6][i]]=item)
+ return {angle,spots,herbs,scale,plate,ingredients}
+}
+const signatures=new Map(projects.map(r=>[r,signature(r)]))
+function drawPlate(x,y,r){
+ const {plate}=signatures.get(r)
+ const [base,rim,shine,center]=plates[plate]
+ O(x,y+2,19,13,ink);O(x,y+1,18,13,base);O(x,y,18,13,rim)
+ O(x,y-1,17,12,shine);O(x,y,16,11,rim);O(x,y,15,10,center)
+ if(plate!=='Ivory')for(const dx of [-17,17])B(x+dx-1,y-1,3,2,shine)
+ if(plate==='Gold')for(const side of [-1,1]){
+  const u=x+side*15,v=y+side*7
+  B(u-2,v,5,1,white);B(u,v-2,1,5,white)
+ }
+}
+function topping(u,v,kind){
+ switch(kind){
+ case 'olives':
+  O(u,v,2,2,'#291c36');B(u-1,v-1,2,2,cheese);B(u,v-2,1,1,'#81748a');break
+ case 'tomatoes':case 'Diavola':case 'chili':
+  O(u,v,kind==='Diavola'?3:2,2,'#952038');O(u,v-1,2,1,red);B(u-1,v-1,1,1,cream);break
+ case 'green peppers':case 'spinach':
+  O(u,v,2,2,'#12523a');B(u-1,v-1,3,2,'#60d453');B(u+1,v-2,2,1,lime);break
+ case 'sweet corn':
+  B(u-2,v-1,3,3,'#e89818');B(u-2,v-1,2,2,'#ffef43');B(u+1,v-2,2,2,'#ffee7c');break
+ case 'red onion':
+  O(u,v,2,2,'#862963');O(u,v-1,2,1,'#f697cd');B(u-1,v-1,2,1,white);break
+ case 'Bianca':case 'Funghi':case 'mushrooms':
+  B(u-1,v,2,3,oak);O(u,v-1,2,1,'#854637');B(u-1,v-2,3,1,honey);break
+ default:
+  O(u,v,2,2,white);B(u-1,v+1,3,1,'#ffdb93');if(kind==='Pesto')O(u+2,v-1,1,1,red)
+ }
+}
+// Draw at whole-pixel coordinates before scaling. Fractional canvas
+// rectangles blur the smallest toppings and make the slices hard to see.
+const pizzaLayer=document.createElement('canvas')
+pizzaLayer.width=32; pizzaLayer.height=28
+const pizzaBrush=pizzaLayer.getContext('2d')
 function pie(x,y,r,f=1,stage=3,scale=1,placed=7){
+ const scene=g
+ try{
+  g=pizzaBrush
+  g.clearRect(0,0,32,28)
+  g.save()
+  g.translate(16,14)
+  pizzaPixels(r,f,stage,placed)
+ }finally{g.restore();g=scene}
+ const size=signatures.get(r).scale*scale
+ const w=R(16*size),h=R(14*size)
+ g.save()
+ g.imageSmoothingEnabled=false
+ g.drawImage(pizzaLayer,R(x)-w,R(y)-h,w*2,h*2)
+ g.restore()
+}
+function pizzaPixels(r,f,stage,placed){
  let [name,sauce,light]=dish(r),count=r.commits<10?4:r.commits<30?6:8
- x=R(x);y=R(y)
- g.save();g.translate(x,y);g.scale(scale,scale);x=y=0
+ const style=signatures.get(r)
  O(0,2,14,10,'#8b3724');O(0,0,14,10,stage===3?'#e28830':'#deb579');O(0,-1,13,9,stage===3?'#ffbf58':cream)
  for(let i=0;i<18;i++){let a=i*.349;B(13*Math.cos(a),9*Math.sin(a)-1,2,1,i%3?white:crust)}
  if(stage){O(0,0,11,8,sauce);O(0,-1,10,7,light)}
  if(stage>=2){
- for(let [u,v] of toppingSpots.slice(0,placed)){
- if(name==='Diavola'){O(u,v,3,2,'#952038');O(u,v-1,2,1,red);B(u-1,v-1,1,1,cream)}
- else if(name==='Bianca'||name==='Funghi'){B(u-1,v,2,3,oak);O(u,v-1,2,1,'#854637');B(u-1,v-2,3,1,honey)}
- else{O(u,v,2,2,white);B(u-1,v+1,3,1,'#ffdb93');if(name==='Pesto')O(u+2,v-1,1,1,red)}
- }
- if(placed===7)for(let [u,v] of [[-3,-3],[4,1],[-4,3],[6,-5]]){B(u,v,3,2,name==='Diavola'?gold:leaf);B(u+1,v-1,2,1,lime)}
- if(placed===7)for(let [idx,[,color,num]] of spices(r).entries())for(let z=0;z<num;z++){let a=idx*2.1+z*.66;B(8*Math.cos(a),5*Math.sin(a),2,1,color)}
- if(stage===3)for(let j=0;j<count;j++)for(let d=0;d<13;d++){let a=j*6.283/count+.28;B(d*Math.cos(a),d*.74*Math.sin(a),1,1,'#63271e80')}
+ for(let i=0;i<placed;i++)topping(...style.spots[i],style.ingredients[i])
+ if(placed===7)for(const [u,v] of style.herbs){B(u,v,3,2,name==='Diavola'?gold:leaf);B(u+1,v-1,2,1,lime)}
+ if(placed===7)for(let [idx,[,color,num]] of spices(r).entries())for(let z=0;z<num;z++){let a=style.angle+idx*2.1+z*.66;B(8*Math.cos(a),5*Math.sin(a),2,1,color)}
+ if(stage===3)for(let j=0;j<count;j++)for(let d=0;d<13;d++){let a=j*6.283/count+style.angle+.43;B(d*Math.cos(a),d*.74*Math.sin(a),1,1,'#63271e80')}
  }
  if(f<1)for(let i=-15;i<=15;i++)for(let j=-12;j<=13;j++)if(i*i/235+j*j/175<=1&&mod(Math.atan2(j,i),6.283)>f*6.283)B(i,j,1,1,white)
- g.restore()
 }
 
 function kitchen(n,a){
@@ -485,10 +557,11 @@ function kitchen(n,a){
  if(a<5.95){toss(x,(a-5.35)/.6);return}
  const progress=Math.max(0,Math.min(7,(a-6.55)*7/.45))
  pie(x,v,r,1,a<6.55?0:2,1,Math.floor(progress))
- if(a<6.55){let q=(a-5.95)/.6;O(x,84,R(10*q),R(7*q),light);arm(x+21*Math.max(0,1-5*q)+8*q*Math.sin(q*8),84-6*Math.max(0,1-5*q)+5*q*Math.cos(q*8),true)}
+ if(a<6.55){let q=(a-5.95)/.6;O(x,84,R(10*q*signatures.get(r).scale),R(7*q*signatures.get(r).scale),light);arm(x+21*Math.max(0,1-5*q)+8*q*Math.sin(q*8),84-6*Math.max(0,1-5*q)+5*q*Math.cos(q*8),true)}
  else if(a<7){
- let [dx,dy]=toppingSpots[Math.min(6,Math.floor(progress))],drop=progress%1
- arm(x+dx,69,false);ingredient(x+dx,69+(15+dy)*drop*drop,kind)
+ const style=signatures.get(r),index=Math.min(6,Math.floor(progress)),drop=progress%1
+ const [dx,dy]=style.spots[index].map(n=>n*style.scale)
+ arm(x+dx,69,false);topping(x+dx,69+(15+dy)*drop*drop,style.ingredients[index])
  label(207,34,r.commits+(r.commits===1?' commit ':' commits ')+'• '+(r.commits<10?4:r.commits<30?6:8)+' slices')}
  else if(a<7.3){
  let opts=spices(r),phase=(a-7)*opts.length/.3,[txt,col]=opts[Math.floor(phase)]||opts[0],u=x+Math.sin(phase*7)*5
@@ -509,6 +582,7 @@ let ranking=[],scope='This browser',localCounts={}
 function refreshBadges(){
  document.querySelectorAll('#pizzas section').forEach((row,i)=>{
   const project=projects[i],tags=[...project.badges]
+  if(project===goldWinner)tags.push('Gold Plate')
   if(ranking.some(([name,count])=>name===project.name&&count===ranking[0][1]))tags.push('Best Seller')
   row.querySelector('.tags').textContent=tags.join('  ·  ')
  })
@@ -748,6 +822,7 @@ function frame(time){
  if(cook>=9||a<.6){
  let f=a<.6?1:Math.min(1,(cook-9)/.65),u=295-10*f,v=33+51*f
  if(f<1){B(u-2,v,5,25,oak);O(u,v,16,11,honey)}
+ if(f===1)drawPlate(u,v,a<.6?get(n-1):get(n))
  pie(u,v,a<.6?get(n-1):get(n));steam(u-4,v-7)
  }
  for(let m=n-3;m<=n+1;m++){
@@ -771,7 +846,7 @@ function frame(time){
  }
  if(b>=17&&b<20.5&&mod(m,record?4:5)!==2)label(x,y-(jobs.has(m)?55:43),remark(r,m),white,'#A32664');if(b>=-3.9&&b<2)label(x,y-(jobs.has(m)?55:43),jobs.has(m)?shortName(r)+', please!':asks[mod(m,record?Math.min(4,asks.length):asks.length)][0],white,'#006564')
  if(b>=14&&b<26){
- O(x,y+1,18,12,ink);O(x,y,17,12,white);if(b<25.4)pie(x,y,r,1-Math.floor((b-14)/2)/6);if(b<17)steam(x-4,y-8)
+ drawPlate(x,y,r);if(b<25.4)pie(x,y,r,1-Math.floor((b-14)/2)/6);if(b<17)steam(x-4,y-8)
  ticket(x,y,r)
  if(b<25.4)for(let h=0;h<(duo?2:1);h++)bite(x,y,b,duo,h,mod(m,4))
  }
@@ -789,7 +864,7 @@ function frame(time){
  let lift=Math.min(1,(a-.6)/.4),drop=Math.max(0,(a-3.5)*2),side=tx<192?-1:1
  let px=u+side*20*lift*(1-drop)+(tx-dest)*drop,py=v-45+34*lift+11*drop
  if(moving){px+=Math.sin(a*10)*1.5;py+=Math.sin(a*19)*1.4}
- B(u+(side<0?-16:9),v-12,7,3,white);B(px-19,py+6,39,3,ink);B(px-18,py+6,37,1,honey);O(px,py+3,17,11,ink);O(px,py+1,17,11,'#acb9bb');pie(px,py,get(n-1))
+ B(u+(side<0?-16:9),v-12,7,3,white);B(px-19,py+6,39,3,ink);B(px-18,py+6,37,1,honey);drawPlate(px,py,get(n-1));pie(px,py,get(n-1))
  }else if(a>=4&&a<6){
  let sign=clear<192?-1:1
  B(u+sign*9-4,v-10,9,9,ink);B(u+sign*9-3,v-9,7,7,white);B(u+sign*9-3,v-5,7,1,red)
@@ -797,7 +872,7 @@ function frame(time){
  let q=Math.min(1,(a-6)/.45),z=Math.max(0,(a-9.5)*2),side=clear<192?-1:1
  const tuck=Math.min(1,Math.max(0,(a-6.1)/.35),Math.max(0,(7.65-a)/.3))
  let px=(cx+(u+side*(18-37*tuck)-cx)*q)*(1-z)+316*z,py=(cy+(v-7-cy)*q)*(1-z)+83*z
- O(px,py+2,16,8,'#766478');O(px,py,16,8,white);O(px,py,12,5,'#dfcbb4');B(px-4,py,2,1,crust);B(px+3,py-2,2,1,rust)
+ drawPlate(px,py,get(n-2));B(px-4,py,2,1,crust);B(px+3,py-2,2,1,rust)
  if(a>=8.32&&a<8.9){
  let xx=u-side*11
  B(xx-6,v-16,13,15,ink);B(xx-5,v-15,11,13,white)
@@ -839,9 +914,9 @@ for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')
  const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small')
  const icon=document.createElement('canvas')
- icon.width=34;icon.height=26;icon.setAttribute('aria-hidden','true')
+ icon.width=42;icon.height=32;icon.setAttribute('aria-hidden','true')
  const scene=g
- try{g=icon.getContext('2d');pie(17,12,r)}finally{g=scene}
+ try{g=icon.getContext('2d');drawPlate(21,15,r);pie(21,15,r)}finally{g=scene}
  title.textContent=dish(r)[0]
  link.href=r.url;link.target='_blank';link.rel='noopener';link.textContent=r.name+' ↗'
  meta.textContent=r.commits+(r.commits===1?' commit ':' commits ')+'· '+(r.commits<10?4:r.commits<30?6:8)+' slices'
@@ -849,7 +924,12 @@ for(const r of projects){
  tags.className='tags'
  summary.textContent=r.summary
  meta.textContent=[Object.keys(r.lang)[0],meta.textContent].filter(Boolean).join(' · ')
- info.append(tags,title,document.createElement('br'),link,summary,meta)
+ const plate=signatures.get(r).plate
+ const extras=Object.entries(r.toppings||{}).slice(0,7).map(([tech,food])=>tech+' → '+food)
+ const special=document.createElement('small')
+ special.style.color='#ffc982'
+ special.textContent=[plate+' plate',r.stars+(r.stars===1?' star':' stars'),...extras].join(' · ')
+ info.append(tags,title,document.createElement('br'),link,summary,meta,special)
  btn.textContent='Order';btn.setAttribute('aria-label',r.name+' pizza order')
  btn.onclick=()=>{let next=Math.floor((t+9)/10)+1;while([...jobs.keys()].some(m=>Math.abs(m-next)<4))next++;jobs.set(next,r);if(!record)orders(r.name);receipt=shortName(r)+' • '+Math.max(1,Math.ceil(next*16-(performance.now()-start)/1000))+'s until prep';until=t+4;menu.close()};
  row.append(icon,info,btn)

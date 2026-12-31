@@ -1,4 +1,4 @@
-from catalog import prepare, summarize
+from catalog import prepare, summarize, detect_toppings
 from pathlib import Path
 import requests,json,os,datetime
 user='achexus'
@@ -30,15 +30,33 @@ for item in repos:
  print(item['name'],item['commits'])
 p=[project for project in p if project['commits']]
 prepare(p,now)
-for project in p:
- readme=''
+def raw_text(name, path):
  try:
-  with requests.get(f"https://raw.githubusercontent.com/{user}/{project['name']}/HEAD/README.md",stream=True,timeout=8) as response:
+  with requests.get(f"https://raw.githubusercontent.com/{user}/{name}/HEAD/{path}",stream=True,timeout=8) as response:
    if response.ok:
-    readme=next(response.iter_content(16384),b'').decode('utf8','ignore')
+    return next(response.iter_content(65536),b'').decode('utf8','ignore')
  except requests.RequestException:
   pass
+ return ''
+
+def enrich(project):
+ readme=raw_text(project['name'],'README.md')
+ langs=set(project['lang'])
+ paths=[]
+ if not langs or 'Python' in langs:
+  paths.extend(['requirements.txt','pyproject.toml'])
+ if not langs or langs & {'JavaScript','TypeScript','Vue','HTML','Svelte'}:
+  paths.append('package.json')
+ for lang,file in [('Java','pom.xml'),('Kotlin','build.gradle.kts'),('Dart','pubspec.yaml'),
+                   ('Ruby','Gemfile'),('PHP','composer.json'),('C#',project['name']+'.csproj')]:
+  if lang in langs:
+   paths.append(file)
+ manifests=[raw_text(project['name'],file) for file in paths]
+ project['toppings']=detect_toppings(project,readme,manifests)
  project['summary']=summarize(project,readme)
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=4) as pool:
+ list(pool.map(enrich,p))
 focus=p[0]
 d=dict(stats=stats,projects=p,count=len(repos),time=now.isoformat(),focus=focus,events=len(events),push=sum(e['type']=='PushEvent' for e in events),active=sorted(set(e['repo']['name'] for e in events)))
 print(d['focus']['name'],len(events))

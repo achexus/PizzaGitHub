@@ -8,6 +8,12 @@ Open index.html and choose **Join**. Press **Order** to reserve a seat. The gree
 
 Open the site with #join to order or #pantry to see the rankings.
 
+## Project pizzas
+
+Each repository name determines a repeatable topping layout. The menu also pairs recognized frameworks and libraries with ingredients using repository descriptions, topics, README text and selected root dependency files. Pizza size grows with the default branch commit count up to 64 commits.
+
+Plates change from ivory (0 stars) to copper (1–2), jade (3–9) and sapphire (10+). The most starred project gets gold when it has at least one star. Ties go to the project with more commits, then to the first name alphabetically.
+
 ## Pantry
 
 Open the bottom-right door. Press Escape or choose **Back to tables** to leave. Public repository totals include commits by all authors on each default branch. Languages come from menu projects. Pushes reflect public events returned by GitHub for the last 30 days.

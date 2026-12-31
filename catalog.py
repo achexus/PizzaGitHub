@@ -67,3 +67,32 @@ def prepare(projects, now):
             p['badges'].append("Chef’s Special")
         if top and p['stars']==top:
             p['badges'].append('House Favorite')
+
+# Framework names are matched as whole tokens so JavaScript never implies Java.
+TECHNOLOGIES = {
+    'FastAPI': 'olives', 'Streamlit': 'tomatoes', 'Django': 'spinach',
+    'Flask': 'sweet corn', 'Next.js': 'mushrooms', 'React': 'red onion',
+    'Vue': 'green peppers', 'Angular': 'chili', 'Svelte': 'tomatoes',
+    'Express': 'olives', 'Spring Boot': 'spinach', 'Flutter': 'sweet corn',
+    'WPF': 'green peppers', 'WinForms': 'red onion', 'ASP.NET': 'mushrooms',
+    'Blazor': 'red onion', 'Laravel': 'chili', 'Rails': 'tomatoes',
+    'PySide6': 'green peppers', 'PyQt6': 'spinach', 'Tkinter': 'mushrooms',
+    'PyTorch': 'chili', 'TensorFlow': 'sweet corn', 'Playwright': 'olives',
+    'edge-tts': 'red onion'
+}
+ALIASES = {'Vue': ['vuejs','vue.js'], 'Angular': ['@angular/core'],
+           'Next.js': ['nextjs'], 'React': ['reactjs','react.js'],
+           'Spring Boot': ['spring-boot'], 'ASP.NET': ['aspnetcore','asp.net core'],
+           'WinForms': ['windows forms'], 'WPF': ['usewpf']}
+
+
+def detect_toppings(project, readme, manifests):
+    evidence = ' '.join([*project['topics'],project['desc'] or '',readme[:8000],*manifests])
+    result = {}
+    for tech, ingredient in TECHNOLOGIES.items():
+        terms = [tech, *ALIASES.get(tech, [])]
+        if any(re.search(r'(?<![\w-])'+re.escape(term)+r'(?![\w-])',evidence,re.I) for term in terms):
+            result[tech] = ingredient
+    if any(re.search(r'"next"\s*:',text) for text in manifests):
+        result['Next.js'] = TECHNOLOGIES['Next.js']
+    return result

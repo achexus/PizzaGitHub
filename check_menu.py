@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from catalog import prepare, summarize
+from catalog import prepare, summarize, detect_toppings
 
 now = datetime.now(timezone.utc)
 data = json.loads(Path('data.json').read_text('utf8'))
@@ -18,6 +18,8 @@ prepare(extra, now)
 assert extra[0]['summary']=='A small game for two players.'
 assert extra[0]['badges']==['NEW','Chef’s Special','House Favorite']
 assert extra[0]['flavor']=='Verde' and extra[2]['flavor']=='Focaccia'
+assert detect_toppings(extra[0], '', ['fastapi==0.1','"react": "18"']) == {'FastAPI':'olives','React':'red onion'}
+assert not detect_toppings(extra[0], 'A reactive example', [])
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     for projects in (data['projects'], extra, extra[-1:]):
@@ -37,6 +39,19 @@ with sync_playwright() as pw:
             }
         }''')
         assert page.evaluate('ranking.length===0')
+        assert page.evaluate('''()=>{
+            const layouts=projects.map(r=>JSON.stringify(signatures.get(r).spots))
+            if(new Set(layouts).size!==projects.length)return false
+            const icons=[...document.querySelectorAll('section canvas')].map(c=>c.toDataURL())
+            if(new Set(icons).size!==projects.length)return false
+            const winner=projects.filter(p=>p.stars>0).sort((a,b)=>b.stars-a.stars||b.commits-a.commits||a.name.localeCompare(b.name,'en'))[0]
+            if(projects.some(p=>(signatures.get(p).plate==='Gold')!==(p===winner)))return false
+            const sample={...projects[0],name:'repeatable'}
+            const sizes=[1,10,30,64,1000].map(commits=>signature({...sample,commits}).scale)
+            return sizes[0]<sizes[1]&&sizes[1]<sizes[2]&&sizes[2]<sizes[3]&&sizes[3]===sizes[4]
+                &&JSON.stringify(signature(sample).spots)===JSON.stringify(signature({...sample,stars:200}).spots)
+                &&[0,1,3,10].map(stars=>signature({...sample,stars}).plate).join()==='Ivory,Copper,Jade,Sapphire'
+        }''')
         # Petting the cat must not open the order menu or count as an order.
         page.evaluate('frame(0.5)')
         page.evaluate('''()=>{
