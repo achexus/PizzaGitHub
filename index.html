@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Achexus • Night Shift</title>
 <style>
-*{box-sizing:border-box}body{background:#0d1117;color:#ffe7bc;margin:0;min-height:100dvh;display:grid;place-items:center;font: bold 15px monospace}main{width:min(100%,1100px);position:relative}canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}dialog{width:min(94%,600px);max-height:90dvh;padding:0;background:#211c2a;color:#fff4de;border:3px solid #eaa55d;border-radius:0;box-shadow:0 6px #683839,0 24px 80px #0009;font:16px/1.4 Consolas,'Courier New',monospace;scrollbar-color:#946451 #211c2a}
+*{box-sizing:border-box}body{background:#0d1117;color:#ffe7bc;margin:0;min-height:100dvh;display:grid;place-items:center;font: bold 15px monospace}main{width:min(100%,1100px);position:relative}canvas{touch-action:manipulation;display:block;width:100%;image-rendering:pixelated;cursor:pointer}dialog{width:min(94%,600px);max-height:90dvh;padding:0;background:#211c2a;color:#fff4de;border:3px solid #eaa55d;border-radius:0;box-shadow:0 6px #683839,0 24px 80px #0009;font:16px/1.4 Consolas,'Courier New',monospace;scrollbar-color:#946451 #211c2a}
 dialog::backdrop{background:#070817bc}
 header{position:sticky;top:0;background:#342330;padding:18px 22px 14px;border-bottom:2px solid #825039}
 header:before{content:'';display:block;height:6px;margin:-18px -22px 14px;background:repeating-linear-gradient(90deg,#ea785f 0 14px,#ffdfab 14px 28px)}
@@ -10,7 +10,7 @@ button,summary{cursor:pointer}
 button{border:0;font:bold 16px 'Courier New',monospace;letter-spacing:1px;color:#fff2ca;background:#983e32;padding:12px 16px;text-transform:uppercase;box-shadow:inset 0 2px #ef9765,inset 0 -3px #602335,0 0 0 2px #170f1f;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 4px) calc(100% - 3px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 3px),0 calc(100% - 3px),0 3px,4px 3px)}
 button:hover,button:focus-visible{background:#276054;box-shadow:inset 0 2px #7ae1be,inset 0 -3px #123232}
 button:active{transform:translateY(2px)}
-#door,#open,#meetCat{clip-path:none;box-shadow:none}
+#door,#open{clip-path:none;box-shadow:none}
 :focus-visible{outline:3px solid #72e7ca;outline-offset:3px}
 #close{float:right;background:#503440;color:#ffedcf;font:bold 22px/1 monospace;padding:8px 13px;box-shadow:none}
 #close:hover{background:#844545}
@@ -33,13 +33,10 @@ a{font-size:14px}
 strong{font-size:19px}
 }
 @media(max-height:460px){header{position:static}}
-#open,#meetCat{padding:0;position:absolute;bottom:0;height:7%;opacity:0}
-#open{left:39.32%;width:10.16%}
-#meetCat{left:50%;width:11.2%}
-#open:focus-visible,#meetCat:focus-visible{opacity:1;font-size:clamp(9px,1.6vw,15px)}
+#open{padding:0;position:absolute;left:42%;bottom:0;width:16%;height:7%;opacity:0}#open:focus-visible{opacity:1}
 #door{position:absolute;right:0;bottom:0;width:10%;height:21%;background:transparent;padding:0}
 #door:hover,#door:focus-visible{outline:2px solid #ffcd76;outline-offset:-3px}
-main.storage #open,main.storage #meetCat{display:none}
+main.storage #open{display:none}
 main.storage #door{width:28%;height:12%;right:36%;bottom:2%}
 .tags{color:#ffc36a;font:bold 13px/1.5 Consolas,monospace}
 section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
@@ -48,16 +45,8 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
  section canvas{margin-top:5px}
  section button{grid-column:2;justify-self:start;padding:10px 18px}
 }
-#lokum{width:min(92%,360px);text-align:center;border-color:#ffad89;background:#2b1e30;padding:16px 20px 20px}
-#lokum h2{font-size:32px}
-#petButton{display:block;margin:8px auto;width:100%;background:#432637;box-shadow:inset 0 3px #71404a,inset 0 -4px #181427;touch-action:manipulation;color:#ffdeae;padding:6px 8px 14px}
-#petButton:focus-visible{box-shadow:inset 0 0 0 3px #ffcb87}
-#portrait{width:184px;max-width:100%;margin:0 auto}
-#heartMeter{width:200px;margin:14px auto 4px;max-width:100%;cursor:default}
-#affection{display:block;font-size:15px;color:#ffd4bc;margin-bottom:15px}
-#leaveCat{font-size:14px}
 </style>
-<main><canvas width=768 height=528 aria-label="Tap the restaurant to order or a pizza to open its project."></canvas><button id=open>↑ Join</button><button id=meetCat>Lokum</button><button id=door aria-label="Enter the pantry"></button></main>
+<main><canvas width=768 height=528 aria-label="Tap Lokum to pet her, a pizza to open its project, or the restaurant to order."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
 <dialog aria-labelledby="menu-title">
 <header><button id=close aria-label="Close menu" autofocus>×</button>
 <h2 id=menu-title>Join a table</h2>
@@ -66,14 +55,6 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 <details><summary>How does the chef read a repo?</summary>
 <p>Click a project name to open it on GitHub. Each language’s share of the code determines how much goes into the sauce.</p>
 <p>On the default branch, 1–9 commits make 4 slices, 10–29 make 6, and 30 or more make 8. Stars add chili flakes, languages add basil, and code size determines the oregano.</p></details>
-</dialog>
-<dialog id="lokum" aria-labelledby="catTitle">
-<h2 id="catTitle">Lokum</h2>
-<canvas id="heartMeter" width="60" height="13" aria-hidden="true"></canvas>
-<p>Every 50 pets fills one heart.</p>
-<output id="affection" aria-live="polite"></output>
-<button id="petButton" autofocus><canvas id="portrait" width="46" height="38" aria-hidden="true"></canvas>Tap Lokum to pet her</button>
-<button id="leaveCat">Back to tables</button>
 </dialog>
 <script>
 const data={"stats": {"commits": 381, "stars": 2, "forks": 1}, "projects": [{"name": "BlueGamepad", "url": "https://github.com/achexus/BlueGamepad", "desc": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output. Turkish and English.", "stars": 0, "date": "2026-12-19T21:04:06Z", "created": "2026-12-19T21:03:55Z", "pushed": "2026-12-29T18:34:34Z", "commits": 10, "topics": [], "lang": {"C#": 248237, "C++": 2894, "PowerShell": 2671, "CMake": 484, "Python": 475}, "badges": ["NEW", "Chef\u2019s Special"], "flavor": "Pesto", "question": "Want to tune a gamepad?", "joke": "Perfectly calibrated crust!", "summary": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output."}, {"name": "Duru", "url": "https://github.com/achexus/Duru", "desc": "Windows i\u00e7in T\u00fcrk\u00e7e sesli metin okuyucu \u00b7 TXT, Markdown, dinleme listeleri ve tek kelimelik odak modu", "stars": 0, "date": "2026-12-21T14:52:01Z", "created": "2026-12-21T14:51:40Z", "pushed": "2026-12-21T14:51:57Z", "commits": 1, "topics": [], "lang": {"HTML": 41400, "Python": 11191, "JavaScript": 3487, "PowerShell": 242, "Batchfile": 113}, "badges": ["NEW"], "flavor": "Bianca", "question": "Can it read text aloud?", "joke": "Even the crunch has subtitles!", "summary": "Reads Turkish text and Markdown files aloud on Windows."}, {"name": "mittodo", "url": "https://github.com/achexus/mittodo", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:56:03Z", "created": "2026-05-26T14:49:22Z", "pushed": "2026-12-18T21:00:23Z", "commits": 38, "topics": [], "lang": {"C": 221893, "CMake": 150}, "badges": [], "flavor": "Diavola", "question": "What\u2019s in mittodo?", "joke": "mittodo to go, please!", "summary": "Inactive project \u00b7 C"}, {"name": "github-zombie-graph", "url": "https://github.com/achexus/github-zombie-graph", "desc": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game. Track your survival streak, eliminate zombies, and level up your coding rank!", "stars": 1, "date": "2026-08-26T20:12:54Z", "created": "2026-08-15T17:51:26Z", "pushed": "2026-12-17T19:20:56Z", "commits": 47, "topics": ["gamification", "github-actions", "github-api", "profile-readme", "python", "svg-generator", "zombie-survival"], "lang": {"Python": 98899}, "badges": ["House Favorite"], "flavor": "Margherita", "question": "Any zombies on the menu?", "joke": "Survived another bite!", "summary": "Transform your standard GitHub contribution graph into a dynamic, post-apocalyptic tactical survival game."}, {"name": "Zigorta", "url": "https://github.com/achexus/Zigorta", "desc": "Yeni ku\u015faklar i\u00e7in", "stars": 0, "date": "2026-08-14T17:46:31Z", "created": "2026-08-14T17:45:53Z", "pushed": "2026-08-14T17:45:54Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "flavor": "Focaccia", "question": "What\u2019s in Zigorta?", "joke": "Zigorta to go, please!", "summary": "View the project files on GitHub."}, {"name": "leet_code_solutions", "url": "https://github.com/achexus/leet_code_solutions", "desc": "Leet code solutions by me.", "stars": 0, "date": "2026-08-13T08:44:11Z", "created": "2026-08-10T19:37:18Z", "pushed": "2026-08-13T08:43:12Z", "commits": 5, "topics": [], "lang": {"C": 1585}, "badges": [], "flavor": "Diavola", "question": "Any coding puzzles?", "joke": "Solved in O(1) bites!", "summary": "LeetCode solutions written in C."}, {"name": "hotwheels_tracker", "url": "https://github.com/achexus/hotwheels_tracker", "desc": "hello guys", "stars": 0, "date": "2026-08-07T09:24:39Z", "created": "2026-08-05T21:39:25Z", "pushed": "2026-08-07T09:22:58Z", "commits": 2, "topics": [], "lang": {"Python": 60452}, "badges": [], "flavor": "Margherita", "question": "Got any Hot Wheels?", "joke": "That slice went by fast!", "summary": "Explore the Python source on GitHub."}, {"name": "digital-twin-chatbot", "url": "https://github.com/achexus/digital-twin-chatbot", "desc": "Hmmmm...", "stars": 0, "date": "2026-07-27T18:57:00Z", "created": "2026-07-27T16:16:48Z", "pushed": "2026-07-27T18:56:15Z", "commits": 1, "topics": [], "lang": {}, "badges": [], "flavor": "Focaccia", "question": "Can I try a chatbot?", "joke": "It said to order seconds!", "summary": "View the project files on GitHub."}, {"name": "recosystem", "url": "https://github.com/achexus/recosystem", "desc": "I am trying something new", "stars": 0, "date": "2026-07-15T20:02:09Z", "created": "2026-07-15T09:17:12Z", "pushed": "2026-07-15T20:01:54Z", "commits": 8, "topics": [], "lang": {"Python": 7325}, "badges": [], "flavor": "Margherita", "question": "What\u2019s in recosystem?", "joke": "recosystem to go, please!", "summary": "This project is an Item-Based Collaborative Filtering recommendation engine that uses the MovieLens 100k dataset to\u2026"}, {"name": "2026_teknofest_piksel", "url": "https://github.com/achexus/2026_teknofest_piksel", "desc": "abandoned", "stars": 1, "date": "2026-08-08T15:35:51Z", "created": "2026-05-21T07:48:31Z", "pushed": "2026-05-25T14:45:14Z", "commits": 4, "topics": [], "lang": {"SystemVerilog": 646627}, "badges": ["House Favorite"], "flavor": "Funghi", "question": "What\u2019s in 2026_teknofest_pik\u2026?", "joke": "2026_teknofest_pik\u2026 to go, please!", "summary": "Inactive project \u00b7 SystemVerilog"}, {"name": "streak-league-basket", "url": "https://github.com/achexus/streak-league-basket", "desc": "abandoned", "stars": 0, "date": "2026-08-08T15:35:04Z", "created": "2026-02-10T13:56:58Z", "pushed": "2026-02-26T13:52:50Z", "commits": 5, "topics": [], "lang": {"Python": 53623}, "badges": [], "flavor": "Margherita", "question": "What\u2019s in streak-league-bask\u2026?", "joke": "streak-league-bask\u2026 to go, please!", "summary": "Inactive project \u00b7 Python"}], "count": 12, "time": "2026-12-29T20:08:34.735847+00:00", "focus": {"name": "BlueGamepad", "url": "https://github.com/achexus/BlueGamepad", "desc": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output. Turkish and English.", "stars": 0, "date": "2026-12-19T21:04:06Z", "created": "2026-12-19T21:03:55Z", "pushed": "2026-12-29T18:34:34Z", "commits": 10, "topics": [], "lang": {"C#": 248237, "C++": 2894, "PowerShell": 2671, "CMake": 484, "Python": 475}, "badges": ["NEW", "Chef\u2019s Special"], "flavor": "Pesto", "question": "Want to tune a gamepad?", "joke": "Perfectly calibrated crust!", "summary": "Windows gamepad mapping, diagnostics, calibration and virtual Xbox 360 output."}, "events": 14, "push": 8, "active": ["achexus/Achexus", "achexus/BlueGamepad", "achexus/github-zombie-graph", "achexus/mittodo"]}, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
@@ -573,7 +554,7 @@ function toggleRoom(){
  if(storage)orders()
  door.parentNode.classList.toggle('storage',storage)
  door.setAttribute('aria-label',storage?'Back to tables':'Enter the pantry')
- c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):'Tap the restaurant to order or a pizza to open its project.')
+ c.setAttribute('aria-label',storage?inventory.map(([k,v])=>k+' '+v).join(', '):'Tap Lokum to pet her, a pizza to open its project, or the restaurant to order.')
  c.style.cursor=storage?'default':'pointer';c.title=''
 }
 door.onclick=toggleRoom
@@ -632,10 +613,6 @@ const catRoute=[
 ]
 // Lokum's sprite is anchored at the paws, with the head on a separate layer.
 let catPosition=null
-const petDialog=document.querySelector('#lokum')
-const portrait=document.querySelector('#portrait').getContext('2d')
-const meter=document.querySelector('#heartMeter').getContext('2d')
-const affection=document.querySelector('#affection')
 const petKey='achexus.lokum.pets.v1'
 const petsPerHeart=50,maxHearts=5
 function savedPets(){
@@ -646,67 +623,38 @@ function savedPets(){
  return 0
 }
 let petCount=savedPets(),lastPet=-Infinity
-function filledHearts(){return Math.min(maxHearts,Math.floor(petCount/petsPerHeart))}
-function drawHearts(x,y){
- const filled=filledHearts()
- const heart=[' pp   pp ','phhppprrp','phrrrrrrp','prrrrrrrp',' prrrrrp ','  prrrp  ','   prp   ','    p    ']
- for(let i=0;i<maxHearts;i++){
-  const full=i<filled
-  spr(x+12*i,y,heart,full?{p:'#ffb0b6',h:white,r:'#ff4265'}:{p:'#df9d9e',h:'#764657',r:'#573445'})
- }
- B(x,y+10,57,2,'#6c4350')
- B(x,y+10,filled===maxHearts?57:Math.floor(57*(petCount%petsPerHeart)/petsPerHeart),2,gold)
-}
-function updateMeter(){
- const scene=g
- try{g=meter;g.clearRect(0,0,60,13);drawHearts(1,0)}finally{g=scene}
- const filled=filledHearts()
- affection.textContent=filled===maxHearts?'5 / 5 hearts · '+petCount+' pets':petCount+' / '+((filled+1)*petsPerHeart)+' pets · '+filled+' / 5 hearts'
+function heartCount(){
+ return petCount>0?Math.min(maxHearts,1+Math.floor(petCount/petsPerHeart)):0
 }
 function petLokum(){
  petCount=Math.max(savedPets(),petCount)+1
  try{localStorage.setItem(petKey,String(petCount))}catch{}
  lastPet=performance.now()
- updateMeter()
 }
-function paintPortrait(){
- const scene=g
- portrait.clearRect(0,0,46,38)
- try{g=portrait;streetCat(true)}finally{g=scene}
-}
-document.querySelector('#petButton').onclick=petLokum
-function showLokum(){
- updateMeter()
- paintPortrait()
- if(!petDialog.open)petDialog.showModal()
- if(location.protocol.startsWith('http') && location.hash!=='#pet'){
-  history.replaceState(null,'','#pet')
+function floatingHearts(x,y,age){
+ const count=heartCount()
+ const heart=[' pp  pp ','phhppprp','prrrrrrp','prrrrrrp',' prrrrp ','  prrp  ','   pp   ']
+ g.save()
+ g.globalAlpha=Math.min(1,(1.5-age)*3)
+ for(let i=0;i<count;i++){
+  const offset=i-(count-1)/2
+  const rise=R(9*age+3*Math.sin(age*2.6)-Math.abs(offset)*1.5)
+  spr(R(x-4+offset*11),y-36-rise,heart,{p:'#ffe6be',h:'#fff9e9',r:'#ff4265'})
  }
+ g.restore()
 }
-document.querySelector('#meetCat').onclick=showLokum
-document.querySelector('#leaveCat').onclick=()=>petDialog.close()
-petDialog.addEventListener('close',()=>{
- if(petDialog.open||!location.protocol.startsWith('http'))return
- const url=new URL(location.href)
- if(url.hash==='#pet')url.hash=''
- if(url.searchParams.get('view')==='lokum')url.searchParams.delete('view')
- history.replaceState(null,'',url)
-})
-window.addEventListener('storage',event=>{
- if(event.key===petKey){petCount=savedPets();updateMeter()}
-})
-function streetCat(closeup=false){
- const phase=closeup?0:mod(t,40),[px,py]=path(phase,catRoute)
+function streetCat(){
+ const phase=mod(t,40),[px,py]=path(phase,catRoute)
  const [nextX,nextY]=path(mod(phase+.04,40),catRoute)
  const moving=Math.hypot(nextX-px,nextY-py)>.02
  const facing=phase<10||phase>=28.4&&phase<35.5?1:-1
- const pet=record?10:(performance.now()-lastPet)/1000, happy=pet>=0&&pet<.85
+ const pet=record?10:(performance.now()-lastPet)/1000, happy=pet>=0&&pet<1.5
  const asleep=phase>20&&phase<25.25&&!happy
  const sniff=!moving&&!asleep&&!happy&&((phase>8&&phase<9.6)||(phase>29&&phase<30.5))
- const closed=asleep||mod((closeup?t:phase)+1,4)<.12
+ const closed=asleep||mod(phase+1,4)<.12
  const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
- const x=closeup?25:R(px),y=closeup?33-R(2*Math.max(0,1-pet*6)):R(py)
- if(!closeup)catPosition=[x,y-(asleep?8:13)]
+ const x=R(px),y=R(py)
+ catPosition=[x,y-(asleep?8:13)]
  const k='#38202b',d='#98412a',o='#ff9b39',h='#ffcd69',s='#df6226',w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
  const b=B, dot=(u,v,color)=>B(u,v,1,1,color)
  const rows=(u,v,lines)=>spr(u,v,lines,{k,d,o,h,s,w,c,p,m})
@@ -721,7 +669,7 @@ function streetCat(closeup=false){
  g.scale(facing,1)
  g.translate(-20,-30)
  b(7,30,26,2,'#190f2480');b(10,32,20,1,'#190f2455')
- const flick=R(1.5*Math.sin((closeup?t:phase)*Math.PI*1.5))
+ const flick=R(1.5*Math.sin(phase*Math.PI*1.5))
  if(asleep){
   shape(18,15,[6,9,10,11,12,13,14,14,14,14,14,13,12,11,9,7],k,o,s)
   for(let u=10;u<18;u+=3)b(u,17,2,5,s)
@@ -766,11 +714,7 @@ function streetCat(closeup=false){
   rows(29,5-R(mod(phase*6,10)),['wwww','  w ',' w  ','wwww'])
  }
  g.restore()
- if(!closeup&&pet<2.4){
-  B(x-32,y-45,64,18,ink)
-  B(x-31,y-44,62,16,'#402634')
-  drawHearts(x-28,y-42)
- }
+ if(happy)floatingHearts(x+(moving||sniff?7*facing:0),y,pet)
 }
 function petCatAt(e){
  if(storage||!catPosition)return false
@@ -864,11 +808,8 @@ function frame(time){
 
  streetCat()
  if(!record){
- for(const [x,width,title,base,edge] of [[151,39,'↑ Join','#623039',honey],[192,43,'♥ Lokum','#77334c','#ffabc2']]){
-  B(x,246,width,18,shade);B(x+1,247,width-2,15,base)
-  B(x+1,247,width-2,1,edge);B(x+1,260,width-2,1,edge)
-  labels.push([x+width/2,256,title,white,15])
- }
+ B(163,246,58,18,shade);B(164,247,56,15,'#934137');B(165,248,54,12,'#623039');B(164,247,56,1,honey);B(164,260,56,1,honey)
+ labels.push([192,256,'↑ Join',cream])
  }
  if(t<until)label(192,124,receipt,mint)
  if(player)playerArrow(...player)
@@ -893,7 +834,7 @@ document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
 c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
-c.onclick=e=>{if(storage)return;if(petCatAt(e)){showLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
+c.onclick=e=>{if(storage)return;if(petCatAt(e)){petLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')
  const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small')
@@ -920,23 +861,20 @@ function run(now){
  if(record)return
  if(!storage || pantryDirty){
   frame(clock(Math.max(0,now-start)/1000))
-  if(petDialog.open)paintPortrait()
   pantryDirty=!storage
  }
  requestAnimationFrame(run)
 }
 run(start)
 function openProfileLink(){
- const target=location.hash || (new URLSearchParams(location.search).get('view')==='lokum'?'#pet':'')
+ const target=location.hash
  const seat=target.match(/^#table-([1-4])$/)
- if(!seat && target!=='#pet' && target!=='#join' && target!=='#pantry')return
+ if(!seat && target!=='#join' && target!=='#pantry')return
  selectedSeat=seat?seats[Number(seat[1])-1]:null
  showSeatUntil=performance.now()+4000
- if(petDialog.open && target!=='#pet')petDialog.close()
  if(menu.open)menu.close()
  if(storage!==(target==='#pantry'))toggleRoom()
  if(target==='#join')showMenu()
- if(target==='#pet'){showLokum();return}
  if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
 }
 window.addEventListener('hashchange',openProfileLink)

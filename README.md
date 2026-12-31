@@ -4,7 +4,7 @@
 
 [Enter the pizzeria](https://achexus.github.io/PizzaGitHub/)
 
-Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap Lokum in the restaurant, select the heart button beside Join, or [open Lokum’s window](https://achexus.github.io/PizzaGitHub/?view=lokum). Only tapping the portrait counts as a pet. Each 50 pets fills one heart, up to five. Both views share the same counter in this browser. The GIF is a silent, noninteractive preview.
+Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap Lokum as she walks around the restaurant. One heart appears on the first tap. Every 50 taps adds another, up to five. The count is saved in your browser. The profile’s Pet Lokum button opens the restaurant without counting a pet. The GIF is a silent, noninteractive preview.
 
 Open the site with #join to order or #pantry to see the rankings.
 

@@ -46,13 +46,8 @@ with sync_playwright() as pw:
                 clientX:rect.x+x*rect.width/384, clientY:rect.y+y*rect.height/264
             }))
         }''')
-        assert page.evaluate('petDialog.open && petCount===0 && !menu.open && ranking.length===0')
-        page.keyboard.press('Escape')
-        page.click('#meetCat')
-        assert page.evaluate('petDialog.open && petCount===0')
-        page.click('#portrait')
-        assert page.evaluate('petCount===1')
-        page.click('#leaveCat')
+        assert page.evaluate('petCount===1 && heartCount()===1 && !menu.open && ranking.length===0')
+        assert page.locator('#lokum,#meetCat,#heartMeter').count()==0
         page.click('#open',timeout=3000)
         assert page.locator('section').count()==len(projects)
         assert page.evaluate('menu.scrollWidth===menu.clientWidth')
@@ -81,24 +76,24 @@ with sync_playwright() as pw:
         for seat in range(1,5):
             page.goto(f'https://achexus.github.io/PizzaGitHub/#table-{seat}')
             page.wait_for_function(f'!storage && !menu.open && selectedSeat===seats[{seat-1}]',timeout=3000)
-        page.goto('https://achexus.github.io/PizzaGitHub/#pet')
-        page.wait_for_function('petDialog.open && !menu.open && !storage')
-        assert page.evaluate('petCount===1 && filledHearts()===0')
-        page.reload()
-        assert page.evaluate('petDialog.open && petCount===1')
         page.goto('https://achexus.github.io/PizzaGitHub/?view=lokum')
-        assert page.evaluate('petDialog.open && petCount===1')
-        for total in [49,50,99,100,150,200,249,250,300]:
+        assert page.evaluate('!menu.open && !storage && petCount===1')
+        for total in [49,50,51,99,100,150,199,200,250,300]:
             actual=page.evaluate('''target=>{
-                const button=document.querySelector('#petButton')
-                for(let i=petCount;i<target;i++)button.click()
-                return [petCount,filledHearts(),ranking.length]
+                const rect=c.getBoundingClientRect()
+                const clicks=target-petCount
+                for(let i=0;i<clicks;i++){
+                    frame(5.4+i*.02)
+                    const [x,y]=catPosition
+                    c.dispatchEvent(new MouseEvent('click',{
+                        clientX:rect.x+x*rect.width/384,clientY:rect.y+y*rect.height/264
+                    }))
+                }
+                return [petCount,heartCount(),ranking.length,menu.open]
             }''',total)
-            assert actual==[total,min(total//50,5),min(2,len(projects))]
-        page.click('#leaveCat')
-        page.wait_for_function("location.hash==='' && location.search===''")
+            assert actual==[total,min(1+total//50,5),min(2,len(projects)),False]
         page.reload()
-        assert page.evaluate('!petDialog.open && petCount===300 && filledHearts()===5')
+        assert page.evaluate('petCount===300 && heartCount()===5 && !menu.open')
         assert not errors,errors
         page.close()
         print(len(projects),'projects OK')
