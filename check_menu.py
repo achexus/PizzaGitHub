@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda err:errors.append(str(err)))
         fixture=dict(data,projects=projects,focus=projects[0])
         html=Path('template.html').read_text('utf8').replace('DATAJSON',json.dumps(fixture))
-        page.route('https://achexus.github.io/PizzaGitHub/', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
+        page.route('https://achexus.github.io/PizzaGitHub/*', lambda route:route.fulfill(content_type='text/html; charset=utf-8',body=html))
         requests=[]
         page.on('request',lambda request:requests.append(request.url))
         page.goto('https://achexus.github.io/PizzaGitHub/')
@@ -46,7 +46,13 @@ with sync_playwright() as pw:
                 clientX:rect.x+x*rect.width/384, clientY:rect.y+y*rect.height/264
             }))
         }''')
-        assert page.evaluate('petTime>=0 && !menu.open && ranking.length===0')
+        assert page.evaluate('petDialog.open && petCount===0 && !menu.open && ranking.length===0')
+        page.keyboard.press('Escape')
+        page.click('#meetCat')
+        assert page.evaluate('petDialog.open && petCount===0')
+        page.click('#portrait')
+        assert page.evaluate('petCount===1')
+        page.click('#leaveCat')
         page.click('#open',timeout=3000)
         assert page.locator('section').count()==len(projects)
         assert page.evaluate('menu.scrollWidth===menu.clientWidth')
@@ -78,6 +84,10 @@ with sync_playwright() as pw:
         page.goto('https://achexus.github.io/PizzaGitHub/#pet')
         page.wait_for_function('petDialog.open && !menu.open && !storage')
         assert page.evaluate('petCount===1 && filledHearts()===0')
+        page.reload()
+        assert page.evaluate('petDialog.open && petCount===1')
+        page.goto('https://achexus.github.io/PizzaGitHub/?view=lokum')
+        assert page.evaluate('petDialog.open && petCount===1')
         for total in [49,50,99,100,150,200,249,250,300]:
             actual=page.evaluate('''target=>{
                 const button=document.querySelector('#petButton')
@@ -86,8 +96,9 @@ with sync_playwright() as pw:
             }''',total)
             assert actual==[total,min(total//50,5),min(2,len(projects))]
         page.click('#leaveCat')
+        page.wait_for_function("location.hash==='' && location.search===''")
         page.reload()
-        assert page.evaluate('petCount===300 && filledHearts()===5')
+        assert page.evaluate('!petDialog.open && petCount===300 && filledHearts()===5')
         assert not errors,errors
         page.close()
         print(len(projects),'projects OK')

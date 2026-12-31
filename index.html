@@ -10,7 +10,7 @@ button,summary{cursor:pointer}
 button{border:0;font:bold 16px 'Courier New',monospace;letter-spacing:1px;color:#fff2ca;background:#983e32;padding:12px 16px;text-transform:uppercase;box-shadow:inset 0 2px #ef9765,inset 0 -3px #602335,0 0 0 2px #170f1f;clip-path:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 4px) calc(100% - 3px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 3px),0 calc(100% - 3px),0 3px,4px 3px)}
 button:hover,button:focus-visible{background:#276054;box-shadow:inset 0 2px #7ae1be,inset 0 -3px #123232}
 button:active{transform:translateY(2px)}
-#door,#open{clip-path:none;box-shadow:none}
+#door,#open,#meetCat{clip-path:none;box-shadow:none}
 :focus-visible{outline:3px solid #72e7ca;outline-offset:3px}
 #close{float:right;background:#503440;color:#ffedcf;font:bold 22px/1 monospace;padding:8px 13px;box-shadow:none}
 #close:hover{background:#844545}
@@ -33,10 +33,13 @@ a{font-size:14px}
 strong{font-size:19px}
 }
 @media(max-height:460px){header{position:static}}
-#open{padding:0;position:absolute;left:42%;bottom:0;width:16%;height:7%;opacity:0}#open:focus-visible{opacity:1}
+#open,#meetCat{padding:0;position:absolute;bottom:0;height:7%;opacity:0}
+#open{left:39.32%;width:10.16%}
+#meetCat{left:50%;width:11.2%}
+#open:focus-visible,#meetCat:focus-visible{opacity:1;font-size:clamp(9px,1.6vw,15px)}
 #door{position:absolute;right:0;bottom:0;width:10%;height:21%;background:transparent;padding:0}
 #door:hover,#door:focus-visible{outline:2px solid #ffcd76;outline-offset:-3px}
-main.storage #open{display:none}
+main.storage #open,main.storage #meetCat{display:none}
 main.storage #door{width:28%;height:12%;right:36%;bottom:2%}
 .tags{color:#ffc36a;font:bold 13px/1.5 Consolas,monospace}
 section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
@@ -54,7 +57,7 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 #affection{display:block;font-size:15px;color:#ffd4bc;margin-bottom:15px}
 #leaveCat{font-size:14px}
 </style>
-<main><canvas width=768 height=528 aria-label="Tap the restaurant to order or a pizza to open its project."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
+<main><canvas width=768 height=528 aria-label="Tap the restaurant to order or a pizza to open its project."></canvas><button id=open>↑ Join</button><button id=meetCat>Lokum</button><button id=door aria-label="Enter the pantry"></button></main>
 <dialog aria-labelledby="menu-title">
 <header><button id=close aria-label="Close menu" autofocus>×</button>
 <h2 id=menu-title>Join a table</h2>
@@ -67,8 +70,9 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 <dialog id="lokum" aria-labelledby="catTitle">
 <h2 id="catTitle">Lokum</h2>
 <canvas id="heartMeter" width="60" height="13" aria-hidden="true"></canvas>
+<p>Every 50 pets fills one heart.</p>
 <output id="affection" aria-live="polite"></output>
-<button id="petButton" autofocus><canvas id="portrait" width="46" height="38" aria-hidden="true"></canvas>Pet Lokum</button>
+<button id="petButton" autofocus><canvas id="portrait" width="46" height="38" aria-hidden="true"></canvas>Tap Lokum to pet her</button>
 <button id="leaveCat">Back to tables</button>
 </dialog>
 <script>
@@ -627,7 +631,7 @@ const catRoute=[
  [35.5,164,198],[37.4,148,203],[40,148,203]
 ]
 // Lokum's sprite is anchored at the paws, with the head on a separate layer.
-let catPosition=null,petTime=-10
+let catPosition=null
 const petDialog=document.querySelector('#lokum')
 const portrait=document.querySelector('#portrait').getContext('2d')
 const meter=document.querySelector('#heartMeter').getContext('2d')
@@ -662,7 +666,6 @@ function updateMeter(){
 function petLokum(){
  petCount=Math.max(savedPets(),petCount)+1
  try{localStorage.setItem(petKey,String(petCount))}catch{}
- petTime=t
  lastPet=performance.now()
  updateMeter()
 }
@@ -672,7 +675,23 @@ function paintPortrait(){
  try{g=portrait;streetCat(true)}finally{g=scene}
 }
 document.querySelector('#petButton').onclick=petLokum
+function showLokum(){
+ updateMeter()
+ paintPortrait()
+ if(!petDialog.open)petDialog.showModal()
+ if(location.protocol.startsWith('http') && location.hash!=='#pet'){
+  history.replaceState(null,'','#pet')
+ }
+}
+document.querySelector('#meetCat').onclick=showLokum
 document.querySelector('#leaveCat').onclick=()=>petDialog.close()
+petDialog.addEventListener('close',()=>{
+ if(petDialog.open||!location.protocol.startsWith('http'))return
+ const url=new URL(location.href)
+ if(url.hash==='#pet')url.hash=''
+ if(url.searchParams.get('view')==='lokum')url.searchParams.delete('view')
+ history.replaceState(null,'',url)
+})
 window.addEventListener('storage',event=>{
  if(event.key===petKey){petCount=savedPets();updateMeter()}
 })
@@ -845,8 +864,11 @@ function frame(time){
 
  streetCat()
  if(!record){
- B(163,246,58,18,shade);B(164,247,56,15,'#934137');B(165,248,54,12,'#623039');B(164,247,56,1,honey);B(164,260,56,1,honey)
- labels.push([192,256,'↑ Join',cream])
+ for(const [x,width,title,base,edge] of [[151,39,'↑ Join','#623039',honey],[192,43,'♥ Lokum','#77334c','#ffabc2']]){
+  B(x,246,width,18,shade);B(x+1,247,width-2,15,base)
+  B(x+1,247,width-2,1,edge);B(x+1,260,width-2,1,edge)
+  labels.push([x+width/2,256,title,white,15])
+ }
  }
  if(t<until)label(192,124,receipt,mint)
  if(player)playerArrow(...player)
@@ -871,7 +893,7 @@ document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
 c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
-c.onclick=e=>{if(storage)return;if(petCatAt(e)){petLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
+c.onclick=e=>{if(storage)return;if(petCatAt(e)){showLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')
  const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small')
@@ -905,16 +927,16 @@ function run(now){
 }
 run(start)
 function openProfileLink(){
- const target=location.hash
+ const target=location.hash || (new URLSearchParams(location.search).get('view')==='lokum'?'#pet':'')
  const seat=target.match(/^#table-([1-4])$/)
  if(!seat && target!=='#pet' && target!=='#join' && target!=='#pantry')return
  selectedSeat=seat?seats[Number(seat[1])-1]:null
  showSeatUntil=performance.now()+4000
- if(petDialog.open)petDialog.close()
+ if(petDialog.open && target!=='#pet')petDialog.close()
  if(menu.open)menu.close()
  if(storage!==(target==='#pantry'))toggleRoom()
  if(target==='#join')showMenu()
- if(target==='#pet'){updateMeter();paintPortrait();petDialog.showModal()}
+ if(target==='#pet'){showLokum();return}
  if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
 }
 window.addEventListener('hashchange',openProfileLink)
