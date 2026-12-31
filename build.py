@@ -17,7 +17,7 @@ with sync_playwright() as pw:
  page.evaluate('record=true')
  page.evaluate('frame(0)')
  page.click('#open',timeout=2000)
- page.locator('dialog').screenshot(path='menu.png')
+ page.locator('dialog[aria-labelledby=menu-title]').screenshot(path='menu.png')
  page.locator('section button').first.click(timeout=2000)
  assert page.evaluate('get(1)===projects[0] && !menu.open')
  for sec in (24.5,):
