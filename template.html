@@ -611,21 +611,7 @@ const catRoute=[
  [28.4,148,204],[30.7,148,204],[32.3,149,171],[34,149,171],
  [35.5,164,198],[37.4,148,203],[40,148,203]
 ]
-const tabby={k:'#381e25',o:'#ff9129',b:'#c44e16',w:'#fff1cd',p:'#ff9982',l:'#ffc451',e:'#95db84'}
-const catFace=[
- ' kk         kk ',
- ' kokk     kkok ',
- ' kopokkkkkopok ',
- ' koppoboboppok ',
- ' kooolbobloook ',
- ' koooolllooook ',
- 'kbooooooooooobk',
- 'koooooooooooook',
- 'kboooowwwoooobk',
- ' koowwwkwwwook ',
- '  kwwwwwwwwwk  ',
- '   kkkwwwkkk   '
-]
+// Lokum's sprite is anchored at the paws, with the head on a separate layer.
 let catPosition=null,petTime=-10
 function streetCat(){
  const phase=mod(t,40),[px,py]=path(phase,catRoute)
@@ -635,70 +621,78 @@ function streetCat(){
  const pet=record?10:t-petTime, happy=pet>=0&&pet<1.5
  const asleep=phase>20&&phase<25.25&&!happy
  const sniff=!moving&&!asleep&&!happy&&((phase>8&&phase<9.6)||(phase>29&&phase<30.5))
- const sit=!moving&&!sniff
- const stride=phase*12.566, bounce=moving?R(Math.abs(Math.sin(stride))):0
+ const closed=asleep||mod(phase+1,4)<.12
+ const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
  const x=R(px),y=R(py)
- catPosition=[x,y-9]
- g.save();g.translate(x,y);g.scale(facing,1)
- O(0,0,11,2,'#130c2099')
- const curl=Math.sin(phase*Math.PI*1.5)
+ catPosition=[x,y-(asleep?8:13)]
+ const k='#38202b',d='#98412a',o='#ff9b39',h='#ffcd69',s='#df6226',w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
+ const b=B, dot=(u,v,color)=>B(u,v,1,1,color)
+ const rows=(u,v,lines)=>spr(u,v,lines,{k,d,o,h,s,w,c,p,m})
+ function shape(x,y,widths,color,inner,shade){
+   widths.forEach((v,i)=>{b(x-v,y+i,2*v+1,1,color);if(i&&i<widths.length-1)b(x-v+1,y+i,2*v-1,1,i>=widths.length-3?shade:inner)})
+ }
+ function tails(coords){
+  for(const rim of [1,0])coords.forEach(([x,y,r,a])=>{r+=rim;b(x-r+1,y-r,2*r-1,2*r+1,rim?k:a);b(x-r,y-r+1,2*r+1,2*r-1,rim?k:a)})
+ }
+ g.save()
+ g.translate(x,y)
+ g.scale(facing,1)
+ g.translate(-20,-30)
+ b(7,30,26,2,'#190f2480');b(10,32,20,1,'#190f2455')
+ const flick=R(1.5*Math.sin(phase*Math.PI*1.5))
  if(asleep){
-  const breath=R(.6*Math.sin(phase*Math.PI))
-  O(-1,-5,11,6,tabby.k);O(-1,-6,10,5,tabby.o)
-  for(let i=0;i<3;i++)B(-7+i*3,-10,2,4,tabby.b)
-  B(-7,-11,6,1,tabby.l)
-  g.translate(0,breath)
- }else{
-  // The raised tail curls at its tip. It rests on the floor when seated.
-  for(const outline of [true,false]){
-   for(let j=0;j<14;j++){
-    let tx=sit?-5-j*.8:-7-5*Math.sin(j*.19)+curl*j*.25
-    let ty=sit?-3+Math.sin(j*.3)-Math.max(0,j-9)*(.65+curl*.35):-6-j+Math.sin(j*.38)
-    O(tx,ty,outline?2:1,outline?2:1,outline?tabby.k:j>11?tabby.w:j%5<2?tabby.b:tabby.o)
-   }
-  }
+  shape(18,15,[6,9,10,11,12,13,14,14,14,14,14,13,12,11,9,7],k,o,s)
+  for(let u=10;u<18;u+=3)b(u,17,2,5,s)
+ }else if(moving||sniff){
+  tails([[11,24,2,o],[8,22,2,s],[6,19,2,o],[5,16,2,o],[5+flick,13,2,s],[6+flick,10,2,w]])
   for(let i=0;i<4;i++){
    const angle=stride+(i===0||i===3?0:Math.PI)
-   const foot=(sit?[-5,-3,0,4]:[-7,-4,3,6])[i]+(moving?R(2*Math.cos(angle)):0)
+   const foot=[9,13,21,25][i]+(moving?R(2*Math.cos(angle)):0)
    const lift=moving?R(2*Math.max(0,Math.sin(angle))):0
-   B(foot-2,-6-lift,4,7,tabby.k);B(foot-1,-6-lift,2,5,i%2?tabby.o:tabby.b)
-   B(foot-1,-1-lift,3,1,tabby.w)
+   rows(foot,24-lift,['koook','koook','koook','koook','kwwwk','kwwck','.kkk.'])
   }
-  g.translate(0,-bounce)
-  O(-1,-7,sit?7:9,sit?7:5,tabby.k)
-  O(-1,-7,sit?6:8,sit?6:4,tabby.o)
-  O(sit?2:4,-6,3,4,tabby.w)
-  for(let i=0;i<3;i++)B(-6+i*3,-10,2,3+i%2,tabby.b)
+  shape(18,15-bounce,[6,9,10,11,12,12,12,12,12,11,10,9,7],k,o,s)
+  for(let u=10;u<18;u+=3)b(u,17-bounce,2,4,s)
+  b(23,23-bounce,5,3,w)
+ }else{
+  tails([[14,27,2,o],[11,28,2,s],[8,28,2,o],[6,27,2,o],[5,25,2,s],[5+flick,22,2,w]])
+  shape(20,17,[4,6,7,7,8,8,9,9,9,9,9,8,7,6],k,o,s)
+  b(12,25,3,2,s);b(26,25,3,2,s)
+  rows(16,20,['wwwwwwwww','wwwwwwwww','.wwwwwww.','.wwwwwww.','..wwwww..','..wwwww..','...www...'])
+  for(let x of [14,21])rows(x,26,['koowwk','kowwwk','kwwwwk','kwcwwk','.kkkk.'])
  }
- const hx=asleep?5:sit?1:7,hy=asleep?-8:sniff?-7+R(Math.sin(phase*14)):-12-(sit?3:0)-(happy?1:0)
- spr(hx-7,hy-7,catFace,tabby)
- const closed=asleep||happy||mod(phase,4)<.12
- for(const d of [-1,1]){
-  const eye=hx+d*4
-  if(closed){
-   B(eye-1,hy,3,1,tabby.k)
-   if(happy)B(eye,hy-1,1,1,tabby.k)
-  }else{
-   B(eye-1,hy-1,3,3,tabby.k);B(eye-1,hy-1,1,1,white);B(eye+1,hy+1,1,1,tabby.e)
+ g.save()
+ if(asleep)g.translate(6,6+R(.6*Math.sin(phase*Math.PI)))
+ else if(moving||sniff)g.translate(7,sniff?6+R(Math.sin(phase*14)):2-bounce)
+ if(happy)g.translate(0,-1)
+  rows(10,4,['.kkk.............kkk.','.khhkk.........kkhhk.','.khppok.......kopphk.','.khpppok.....koppphk.','.khppppooooooopppphk.','.koooooooooooooooook.'])
+  shape(20,7,[4,7,9,9,10,10,11,11,11,11,11,10,10,8,6,4],k,o,h)
+  for(let x of [12,26]){b(x,7,3,2,p);b(x,9,2,1,o)}
+  rows(16,8,['hhsososhh','..sosos..','....s....'])
+  rows(10,14,['ss.................ss','.s.................s.'])
+  for(const x of [14,23]){
+   if(happy)rows(x,14,['.kk.','k..k'])
+   else if(closed)rows(x,15,['kkkk'])
+   else rows(x,13,['.kk.','kwkk','kkkk','kddk','.kk.'])
   }
-  B(hx+d*7-1,hy+2,3,1,tabby.w)
- }
- B(hx-1,hy+1,3,1,'#a44139')
+  rows(12,17,['ppp....www....ppp','ppp..wwwwwww..ppp','...wwwwmwwwwww...','..wwwwkwkwwwww...','....wwwwwwwww....'])
+  b(18,19,5,1,w);dot(20,18,m);dot(19,19,k);dot(21,19,k)
+  b(17,20,6,1,w);b(16,21,9,1,w)
+ g.restore()
  if(asleep){
-  for(let i=0;i<15;i++)O(-10+i,-3+2*Math.sin(i*.22),2,1,i>=12?tabby.w:i%5<2?tabby.b:tabby.o)
-  const rise=mod(phase*6,10)
-  spr(6,-15-R(rise),['wwww','  w ',' w  ','wwww'],tabby)
+  tails([[8,23,2,o],[10,26,2,s],[13,28,2,o],[16,28,2,s],[19,28,2,w]])
+  rows(29,5-R(mod(phase*6,10)),['wwww','  w ',' w  ','wwww'])
  }
  g.restore()
  if(happy){
-  spr(x-4,y-26-R(pet*7),[' pp  pp ','prrpprrp','prrrrrrp',' prrrrp ','  prrp  ','   pp   '],{p:'#ffe6be',r:'#ff5262'})
+  spr(x-4,y-32-R(pet*7),[' pp  pp ','prrpprrp','prrrrrrp',' prrrrp ','  prrp  ','   pp   '],{p:'#ffe6be',r:'#ff5262'})
  }
 }
 function petCatAt(e){
  if(storage||!catPosition)return false
  const box=c.getBoundingClientRect()
- return Math.abs((e.clientX-box.left)*384/box.width-catPosition[0])<15 &&
-        Math.abs((e.clientY-box.top)*264/box.height-catPosition[1])<12
+ return Math.abs((e.clientX-box.left)*384/box.width-catPosition[0])<18 &&
+        Math.abs((e.clientY-box.top)*264/box.height-catPosition[1])<15
 }
 
 function frame(time){
@@ -811,7 +805,7 @@ function showMenu(){
 document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
-c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet the cat';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
+c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
 c.onclick=e=>{if(storage)return;if(petCatAt(e)){petTime=t;return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')
