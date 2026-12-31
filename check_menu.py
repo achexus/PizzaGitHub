@@ -75,6 +75,19 @@ with sync_playwright() as pw:
         for seat in range(1,5):
             page.goto(f'https://achexus.github.io/PizzaGitHub/#table-{seat}')
             page.wait_for_function(f'!storage && !menu.open && selectedSeat===seats[{seat-1}]',timeout=3000)
+        page.goto('https://achexus.github.io/PizzaGitHub/#pet')
+        page.wait_for_function('petDialog.open && !menu.open && !storage')
+        assert page.evaluate('petCount===1 && filledHearts()===0')
+        for total in [49,50,99,100,150,200,249,250,300]:
+            actual=page.evaluate('''target=>{
+                const button=document.querySelector('#petButton')
+                for(let i=petCount;i<target;i++)button.click()
+                return [petCount,filledHearts(),ranking.length]
+            }''',total)
+            assert actual==[total,min(total//50,5),min(2,len(projects))]
+        page.click('#leaveCat')
+        page.reload()
+        assert page.evaluate('petCount===300 && filledHearts()===5')
         assert not errors,errors
         page.close()
         print(len(projects),'projects OK')

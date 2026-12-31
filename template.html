@@ -45,6 +45,14 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
  section canvas{margin-top:5px}
  section button{grid-column:2;justify-self:start;padding:10px 18px}
 }
+#lokum{width:min(92%,360px);text-align:center;border-color:#ffad89;background:#2b1e30;padding:16px 20px 20px}
+#lokum h2{font-size:32px}
+#petButton{display:block;margin:8px auto;width:100%;background:#432637;box-shadow:inset 0 3px #71404a,inset 0 -4px #181427;touch-action:manipulation;color:#ffdeae;padding:6px 8px 14px}
+#petButton:focus-visible{box-shadow:inset 0 0 0 3px #ffcb87}
+#portrait{width:184px;max-width:100%;margin:0 auto}
+#heartMeter{width:200px;margin:14px auto 4px;max-width:100%;cursor:default}
+#affection{display:block;font-size:15px;color:#ffd4bc;margin-bottom:15px}
+#leaveCat{font-size:14px}
 </style>
 <main><canvas width=768 height=528 aria-label="Tap the restaurant to order or a pizza to open its project."></canvas><button id=open>↑ Join</button><button id=door aria-label="Enter the pantry"></button></main>
 <dialog aria-labelledby="menu-title">
@@ -55,6 +63,13 @@ section p{font:15px/1.35 Georgia,serif;color:#ffe9d2;margin:4px 0}
 <details><summary>How does the chef read a repo?</summary>
 <p>Click a project name to open it on GitHub. Each language’s share of the code determines how much goes into the sauce.</p>
 <p>On the default branch, 1–9 commits make 4 slices, 10–29 make 6, and 30 or more make 8. Stars add chili flakes, languages add basil, and code size determines the oregano.</p></details>
+</dialog>
+<dialog id="lokum" aria-labelledby="catTitle">
+<h2 id="catTitle">Lokum</h2>
+<canvas id="heartMeter" width="60" height="13" aria-hidden="true"></canvas>
+<output id="affection" aria-live="polite"></output>
+<button id="petButton" autofocus><canvas id="portrait" width="46" height="38" aria-hidden="true"></canvas>Pet Lokum</button>
+<button id="leaveCat">Back to tables</button>
 </dialog>
 <script>
 const data=DATAJSON, projects=data.projects,c=document.querySelector('canvas'),out=c.getContext('2d'),menu=document.querySelector('dialog')
@@ -613,18 +628,66 @@ const catRoute=[
 ]
 // Lokum's sprite is anchored at the paws, with the head on a separate layer.
 let catPosition=null,petTime=-10
-function streetCat(){
- const phase=mod(t,40),[px,py]=path(phase,catRoute)
+const petDialog=document.querySelector('#lokum')
+const portrait=document.querySelector('#portrait').getContext('2d')
+const meter=document.querySelector('#heartMeter').getContext('2d')
+const affection=document.querySelector('#affection')
+const petKey='achexus.lokum.pets.v1'
+const petsPerHeart=50,maxHearts=5
+function savedPets(){
+ try{
+  const value=Number(localStorage.getItem(petKey))
+  if(Number.isSafeInteger(value)&&value>=0)return value
+ }catch{}
+ return 0
+}
+let petCount=savedPets(),lastPet=-Infinity
+function filledHearts(){return Math.min(maxHearts,Math.floor(petCount/petsPerHeart))}
+function drawHearts(x,y){
+ const filled=filledHearts()
+ const heart=[' pp   pp ','phhppprrp','phrrrrrrp','prrrrrrrp',' prrrrrp ','  prrrp  ','   prp   ','    p    ']
+ for(let i=0;i<maxHearts;i++){
+  const full=i<filled
+  spr(x+12*i,y,heart,full?{p:'#ffb0b6',h:white,r:'#ff4265'}:{p:'#df9d9e',h:'#764657',r:'#573445'})
+ }
+ B(x,y+10,57,2,'#6c4350')
+ B(x,y+10,filled===maxHearts?57:Math.floor(57*(petCount%petsPerHeart)/petsPerHeart),2,gold)
+}
+function updateMeter(){
+ const scene=g
+ try{g=meter;g.clearRect(0,0,60,13);drawHearts(1,0)}finally{g=scene}
+ const filled=filledHearts()
+ affection.textContent=filled===maxHearts?'5 / 5 hearts · '+petCount+' pets':petCount+' / '+((filled+1)*petsPerHeart)+' pets · '+filled+' / 5 hearts'
+}
+function petLokum(){
+ petCount=Math.max(savedPets(),petCount)+1
+ try{localStorage.setItem(petKey,String(petCount))}catch{}
+ petTime=t
+ lastPet=performance.now()
+ updateMeter()
+}
+function paintPortrait(){
+ const scene=g
+ portrait.clearRect(0,0,46,38)
+ try{g=portrait;streetCat(true)}finally{g=scene}
+}
+document.querySelector('#petButton').onclick=petLokum
+document.querySelector('#leaveCat').onclick=()=>petDialog.close()
+window.addEventListener('storage',event=>{
+ if(event.key===petKey){petCount=savedPets();updateMeter()}
+})
+function streetCat(closeup=false){
+ const phase=closeup?0:mod(t,40),[px,py]=path(phase,catRoute)
  const [nextX,nextY]=path(mod(phase+.04,40),catRoute)
  const moving=Math.hypot(nextX-px,nextY-py)>.02
  const facing=phase<10||phase>=28.4&&phase<35.5?1:-1
- const pet=record?10:t-petTime, happy=pet>=0&&pet<1.5
+ const pet=record?10:(performance.now()-lastPet)/1000, happy=pet>=0&&pet<.85
  const asleep=phase>20&&phase<25.25&&!happy
  const sniff=!moving&&!asleep&&!happy&&((phase>8&&phase<9.6)||(phase>29&&phase<30.5))
- const closed=asleep||mod(phase+1,4)<.12
+ const closed=asleep||mod((closeup?t:phase)+1,4)<.12
  const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
- const x=R(px),y=R(py)
- catPosition=[x,y-(asleep?8:13)]
+ const x=closeup?25:R(px),y=closeup?33-R(2*Math.max(0,1-pet*6)):R(py)
+ if(!closeup)catPosition=[x,y-(asleep?8:13)]
  const k='#38202b',d='#98412a',o='#ff9b39',h='#ffcd69',s='#df6226',w='#fff2d3',c='#edbd8c',p='#ff8b82',m='#ab4451'
  const b=B, dot=(u,v,color)=>B(u,v,1,1,color)
  const rows=(u,v,lines)=>spr(u,v,lines,{k,d,o,h,s,w,c,p,m})
@@ -639,7 +702,7 @@ function streetCat(){
  g.scale(facing,1)
  g.translate(-20,-30)
  b(7,30,26,2,'#190f2480');b(10,32,20,1,'#190f2455')
- const flick=R(1.5*Math.sin(phase*Math.PI*1.5))
+ const flick=R(1.5*Math.sin((closeup?t:phase)*Math.PI*1.5))
  if(asleep){
   shape(18,15,[6,9,10,11,12,13,14,14,14,14,14,13,12,11,9,7],k,o,s)
   for(let u=10;u<18;u+=3)b(u,17,2,5,s)
@@ -684,8 +747,10 @@ function streetCat(){
   rows(29,5-R(mod(phase*6,10)),['wwww','  w ',' w  ','wwww'])
  }
  g.restore()
- if(happy){
-  spr(x-4,y-32-R(pet*7),[' pp  pp ','prrpprrp','prrrrrrp',' prrrrp ','  prrp  ','   pp   '],{p:'#ffe6be',r:'#ff5262'})
+ if(!closeup&&pet<2.4){
+  B(x-32,y-45,64,18,ink)
+  B(x-31,y-44,62,16,'#402634')
+  drawHearts(x-28,y-42)
  }
 }
 function petCatAt(e){
@@ -806,7 +871,7 @@ document.querySelector('#open').onclick=showMenu
 document.querySelector('#close').onclick=()=>menu.close()
 function pick(e){let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*384/r.width,y=(e.clientY-r.top)*264/r.height,hit=hits.find(([u,v,,w])=>Math.abs(x-u)<=w&&Math.abs(y-v-23)<=10||Math.abs(x-u)<20&&Math.abs(y-v)<14);return hit}
 c.onpointermove=e=>{if(storage)return;if(petCatAt(e)){c.title='Pet Lokum';return}let h=pick(e);c.title=h?h[4]+' • Open on GitHub':'Place an order'}
-c.onclick=e=>{if(storage)return;if(petCatAt(e)){petTime=t;return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
+c.onclick=e=>{if(storage)return;if(petCatAt(e)){petLokum();return}let hit=pick(e);if(hit)window.open(hit[2],'_blank','noopener');else showMenu()}
 for(const r of projects){
  const row=document.createElement('section'),link=document.createElement('a'),btn=document.createElement('button')
  const info=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small')
@@ -833,6 +898,7 @@ function run(now){
  if(record)return
  if(!storage || pantryDirty){
   frame(clock(Math.max(0,now-start)/1000))
+  if(petDialog.open)paintPortrait()
   pantryDirty=!storage
  }
  requestAnimationFrame(run)
@@ -841,12 +907,14 @@ run(start)
 function openProfileLink(){
  const target=location.hash
  const seat=target.match(/^#table-([1-4])$/)
- if(!seat && target!=='#join' && target!=='#pantry')return
+ if(!seat && target!=='#pet' && target!=='#join' && target!=='#pantry')return
  selectedSeat=seat?seats[Number(seat[1])-1]:null
  showSeatUntil=performance.now()+4000
+ if(petDialog.open)petDialog.close()
  if(menu.open)menu.close()
  if(storage!==(target==='#pantry'))toggleRoom()
  if(target==='#join')showMenu()
+ if(target==='#pet'){updateMeter();paintPortrait();petDialog.showModal()}
  if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname+location.search)
 }
 window.addEventListener('hashchange',openProfileLink)

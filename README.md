@@ -4,7 +4,7 @@
 
 [Enter the pizzeria](https://achexus.github.io/PizzaGitHub/)
 
-Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap Lokum, the orange kitten between the tables, to pet her. The GIF is a silent, noninteractive preview.
+Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap Lokum between the tables or [pet Lokum up close](https://achexus.github.io/PizzaGitHub/#pet). Each 50 pets fills one heart, up to five. Both views share the same counter in this browser. The GIF is a silent, noninteractive preview.
 
 Open the site with #join to order or #pantry to see the rankings.
 
