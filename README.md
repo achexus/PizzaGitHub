@@ -4,7 +4,7 @@
 
 [Enter the pizzeria](https://achexus.github.io/PizzaGitHub/)
 
-Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. The GIF is a silent, noninteractive preview.
+Open index.html and choose **Join**. Press **Order** to reserve a seat. The green arrow marks your character. Click a project name or a served pizza to visit its GitHub repository. Tap the orange tabby between the tables to pet it. The GIF is a silent, noninteractive preview.
 
 Open the site with #join to order or #pantry to see the rankings.
 

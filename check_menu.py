@@ -37,6 +37,16 @@ with sync_playwright() as pw:
             }
         }''')
         assert page.evaluate('ranking.length===0')
+        # Petting the cat must not open the order menu or count as an order.
+        page.evaluate('frame(0.5)')
+        page.evaluate('''()=>{
+            const rect=c.getBoundingClientRect()
+            const [x,y]=catPosition
+            c.dispatchEvent(new MouseEvent('click',{
+                clientX:rect.x+x*rect.width/384, clientY:rect.y+y*rect.height/264
+            }))
+        }''')
+        assert page.evaluate('petTime>=0 && !menu.open && ranking.length===0')
         page.click('#open',timeout=3000)
         assert page.locator('section').count()==len(projects)
         assert page.evaluate('menu.scrollWidth===menu.clientWidth')
