@@ -33,6 +33,6 @@ with sync_playwright() as pw:
     page = pw.chromium.launch().new_page()
     page.set_content(Path('template.html').read_text('utf8').replace('DATAJSON', json.dumps(data).replace('<', r'\u003c')))
     page.evaluate('frame(1)')
-    assert page.evaluate('catPosition===null && !goldWinner && projects.every(p=>signatures.get(p).scale===1)')
+    assert page.evaluate('!surprises.includes("snack") && catPosition===null && !goldWinner && projects.every(p=>signatures.get(p).scale===1)')
     assert page.title().startswith('test-owner')
 print('Template settings and profile exports OK')

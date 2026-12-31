@@ -341,7 +341,14 @@ function thread(x,y,u,v,sag,color){
  }
 }
 function toss(x,q){
- const height=4*q*(1-q),y=82-61*height,w=9+5*q
+ const stuck=eventName==='dough',hold=stuck&&q>.25&&q<.74
+ if(stuck)q=q<.25?q*2:q<.74 ? .5 : .5+(q-.74)/.52
+ const height=4*q*(1-q),y=82-(stuck?78:61)*height,w=hold?19:9+5*q
+ if(hold){
+  for(let i=-2;i<=2;i++)O(x+i*6,7,3,4+R(2*Math.sin(t*11+i)),cream)
+  label(x+34,37,'Oops!',cream,rust)
+  sparkle(x-23,9,white)
+ }
  O(x,85,12-5*height,5-3*height,'#60253880')
  for(const sign of [-1,1]){
   let u=x+sign*10,v=78-19*Math.min(1,height*3)
@@ -726,14 +733,20 @@ const fur={
  gray:['#454459','#9e9eb5','#d7dbed','#666783'],
  cream:['#ae7658','#ffdfa2','#fff5ce','#d69c70']
 }[config.cat.color]
-function streetCat(){
- const phase=mod(t,40),[px,py]=path(phase,catRoute)
+function streetCat(snack,a){
+ const stealing=!!snack
+ const phase=mod(t,40);let [px,py]=path(phase,catRoute)
  const [nextX,nextY]=path(mod(phase+.04,40),catRoute)
- const moving=Math.hypot(nextX-px,nextY-py)>.02
- const facing=phase<10||phase>=28.4&&phase<35.5?1:-1
+ const approach=stealing?ramp((a-3.5)/1.9)*ramp((8.7-a)/2):0
+ if(stealing){
+  px+=(snack.x+snack.side*18-px)*approach
+  py+=(snack.y+9-py)*approach
+ }
+ const moving=stealing?approach<1:Math.hypot(nextX-px,nextY-py)>.02
+ const facing=stealing?(a<6.7?-snack.side:snack.side):phase<10||phase>=28.4&&phase<35.5?1:-1
  const pet=record?10:(performance.now()-lastPet)/1000, happy=pet>=0&&pet<1.5
- const asleep=phase>20&&phase<25.25&&!happy
- const sniff=!moving&&!asleep&&!happy&&((phase>8&&phase<9.6)||(phase>29&&phase<30.5))
+ const asleep=!stealing&&phase>20&&phase<25.25&&!happy
+ const sniff=stealing?approach===1:!moving&&!asleep&&!happy&&((phase>8&&phase<9.6)||(phase>29&&phase<30.5))
  const closed=asleep||mod(phase+1,4)<.12
  const stride=phase*4*Math.PI, bounce=moving?R(Math.abs(Math.sin(stride))):0
  const x=R(px),y=R(py)
@@ -791,6 +804,10 @@ function streetCat(){
   rows(12,17,['ppp....www....ppp','ppp..wwwwwww..ppp','...wwwwmwwwwww...','..wwwwkwkwwwww...','....wwwwwwwww....'])
   b(18,19,5,1,w);dot(20,18,m);dot(19,19,k);dot(21,19,k)
   b(17,20,6,1,w);b(16,21,9,1,w)
+ if(stealing&&a>=5.65&&a<7.8){
+  const grab=ramp((a-5.65)*4)
+  topping(20-11*(1-grab),22,snack.food)
+ }
  g.restore()
  if(asleep){
   tails([[8,23,2,o],[10,26,2,s],[13,28,2,o],[16,28,2,s],[19,28,2,w]])
@@ -806,6 +823,90 @@ function petCatAt(e){
         Math.abs((e.clientY-box.top)*264/box.height-catPosition[1])<15
 }
 
+// Draw one surprise per service, without repeats until the bag is empty.
+const surprises=['dough','slip','birthday','blackout','critic','courier']
+if(config.cat.enabled)surprises.push('snack')
+let bag=[],service=-1,eventName=''
+function nextSurprise(){
+ if(!bag.length){
+  bag=surprises.slice()
+  for(let i=bag.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[bag[i],bag[j]]=[bag[j],bag[i]]
+  }
+  if(bag.at(-1)===eventName)bag.reverse()
+ }
+ return bag.pop()
+}
+const ramp=x=>Math.min(1,Math.max(0,x))
+function sparkle(x,y,color){
+ B(x-2,y,5,1,color);B(x,y-2,1,5,color);B(x,y,1,1,white)
+}
+function candle(x,y,age){
+ B(x-3,y,7,2,ink);B(x-2,y,5,1,gold);B(x-1,y-6,3,6,cream);B(x-1,y-6,1,5,white)
+ if(age<0)return
+ const h=R(Math.sin(t*16+x))
+ O(x,y-9,7,7,'#ff9e3928');O(x,y-9,2,3,gold)
+ B(x+h,y-13,1,4,gold);B(x,y-10,1,3,'#ffffe5')
+}
+function candlelight(a){
+ const dim=ramp((a-1)*3)*ramp((6.5-a)*2)
+ if(!dim)return
+ g.save();g.globalAlpha=dim
+ B(0,0,384,264,'#0b092bc9')
+ for(const [i,[x,y]] of seats.entries()){
+  const u=x+(x<192?27:-27),v=y-3,age=a-1.65-i*.27
+  if(age>=0){
+   const radius=R((53+2*Math.sin(t*9+i))*ramp(age*6))
+   if(radius){
+    const light=g.createRadialGradient(u,v-9,1,u,v-9,radius)
+    light.addColorStop(0,'#ffad41b0');light.addColorStop(1,'#ff843300')
+    B(u-radius,v-9-radius,2*radius,2*radius,light)
+   }
+  }
+  candle(u,v,age)
+ }
+ g.restore()
+}
+function critic(x,y,b){
+ const v=y-26
+ O(x,v,13,2,ink);B(x-8,v-7,17,7,ink);B(x-7,v-6,15,3,'#504260');B(x-8,v-2,17,2,gold)
+ O(x+5,y-20,4,4,gold);O(x+5,y-20,3,3,'#413957');B(x+4,y-22,2,1,white)
+ B(x+9,y-20,1,6,gold)
+ if(b< -5){if(b> -8.5)label(x,y-39,'Food critic',ink,gold);return}
+ const u=x+15
+ B(u-5,y-17,11,14,ink);B(u-4,y-16,9,12,white)
+ for(let j=0;j<3;j++)B(u-3,y-14+j*3,5,1,oak)
+ B(u+R(Math.sin(t*13)*2),y-14,2,7,gold)
+}
+function party(x,y,a,duo){
+ const guest=duo?x-14:x
+ const age=a-4
+ for(let j=0;j<11;j++)B(guest-R(j/2),y-49+j,1+2*R(j/2),j%4<2?pink:mint)
+ O(guest,y-50,2,2,gold)
+ for(let j=0;j<30;j++){
+  const q=(age-j%5*.1)/2.5
+  if(q<0||q>1)continue
+  B(x+(j%2?1:-1)*(9+q*(20+j*13%41)),y-43-120*q*(1-q)+53*q+j%7,2,1+j%2,colors[j%colors.length])
+ }
+ candle(x,y-5,age<2?age:-1)
+ if(age>=2)for(let j=0;j<4;j++)O(x+Math.sin(j+age*6)*2,y-18-j*3,1,1,'#fff5ecaa')
+}
+function courier(a){
+ const q=ramp((a-3.6)*1.7)*ramp((6.7-a)*1.7)
+ if(!q)return
+ const x=192,y=R(298-q*57)
+ actor(x,y,2,q<1)
+ O(x,y-25,12,9,ink);O(x,y-25,11,8,red);B(x-11,y-27,23,5,ink)
+ B(x-8,y-26,16,2,blue);B(x-2,y-33,4,6,white)
+ for(let i=0;i<2;i++){
+  const v=y-10-i*6
+  B(x-16,v,33,7,ink);B(x-15,v+1,31,5,cream);B(x-15,v+3,31,2,red);B(x-3,v+1,7,4,honey)
+ }
+ if(q===1)label(x,y-38,'Delivery!',mint,ink)
+}
+
+
 function frame(time){
  if(storage){
   t=time;hits=[];labels=[];pantry();present()
@@ -813,10 +914,15 @@ function frame(time){
  }
  let player=null;t=time;hits=[];labels=[];g.drawImage(floor,0,0)
  let n=Math.floor(t/10),a=t-10*n
+ if(record){eventName='';service=-1}
+ else if(service!==n){eventName=nextSurprise();service=n}
  if(!record)for(const slot of jobs.keys())if(slot<n-3)jobs.delete(slot)
  let cook=a<4.9?a*6.55/4.9:a<6.5?6.55+(a-4.9)*.45/1.6:a<7.8?7+(a-6.5)*.3/1.3:7.3+(a-7.8)*2.7/2.2
+ if(eventName==='dough'&&a<4.9){
+  cook=a<3?5.35*a/3:a<4.55?5.35+.6*(a-3)/1.55:5.95+.6*(a-4.55)/.35
+ }
  // The bottom threshold is the guest entrance. The pantry has its own door.
- const opening=Math.min(1,Math.max(0,(a-7.6)*2,(3.5-a)*2))
+ const opening=Math.max(eventName==='courier'?ramp((7-a)*3):0,ramp(Math.max((a-7.6)*2,(3.5-a)*2)))
  B(157,252,70,12,ink);B(159,254,66,10,'#32283c')
  for(let i=0;i<3;i++)B(164,255+i*4,56,1,'#605265')
  for(const side of [-1,1]){
@@ -842,7 +948,9 @@ function frame(time){
  let u=x+(duo?(h?14:-14):0),v=y-10,cx=192+(x-192)*Math.max(0,q*2-1)+(duo?(h?14:-14):0),cy=295+(v-295)*Math.min(1,q*2)-6*Math.max(0,Math.min(1,(1-q)*9))*Math.min(1,q*2)
  if(jobs.has(m))player=[cx,cy]
 
- human(cx,cy,jobs.has(m)?8:group[mod(m,record?4:group.length)][h],q<1,x,y)
+ const reviewer=eventName==='critic'&&m===n+1&&!h&&!jobs.has(m)
+ human(cx,cy,reviewer?4:jobs.has(m)?8:group[mod(m,record?4:group.length)][h],q<1,x,y)
+ if(reviewer&&q<1)critic(cx,cy,b)
  if(q===1&&b<14){v-=5;B(u-6,v-5,13,8,ink);B(u-5,v-5,11,7,white);B(u,v-5,1,7,oak);for(let i=0;i<3;i++)for(let z of [-4,2])B(u+z,v-4+i*2,3,1,'#987765')}
  if(duo&&q===1&&b>7&&b<12&&h===Math.floor(b)%2){
   O(u,y-23,2,1+Math.sin(b*24),'#852f34')
@@ -853,13 +961,18 @@ function frame(time){
   const chatting=b<9.8,lines=mod(m,4)===1?['Split it?','Only the bill!']:['One more slice?','I saved room.']
   label(x+(chatting?-16:16),y-43,lines[chatting?0:1],cream,ink)
  }
- if(b>=17&&b<20.5&&mod(m,record?4:5)!==2)label(x,y-(jobs.has(m)?55:43),remark(r,m),white,'#A32664');if(b>=-3.9&&b<2)label(x,y-(jobs.has(m)?55:43),jobs.has(m)?shortName(r)+', please!':asks[mod(m,record?Math.min(4,asks.length):asks.length)][0],white,'#006564')
+ if(b>=17&&b<20.5&&mod(m,record?4:5)!==2)label(x,y-(jobs.has(m)?55:43),remark(r,m),white,'#A32664');if(b>=-3.9&&b<2&&!(eventName==="critic"&&m===n+1&&b< -2&&!jobs.has(m)))label(x,y-(jobs.has(m)?55:43),jobs.has(m)?shortName(r)+', please!':asks[mod(m,record?Math.min(4,asks.length):asks.length)][0],white,'#006564')
  if(b>=14&&b<26){
- drawPlate(x,y,r);if(b<25.4)pie(x,y,r,1-Math.floor((b-14)/2)/6);if(b<17)steam(x-4,y-8)
+ drawPlate(x,y,r);if(b<25.4)pie(x,y,r,1-Math.floor((b-14)/2)/6,3,1,eventName==='snack'&&m===n-1&&a>=5.65?6:7);if(b<17)steam(x-4,y-8)
  ticket(x,y,r)
  if(b<25.4)for(let h=0;h<(duo?2:1);h++)bite(x,y,b,duo,h,mod(m,4))
  }
+ if(eventName==='birthday'&&m===n-1&&a>=4&&a<7)party(x,y,a,duo)
  settle(x,y,b)
+ }
+ if(eventName==='critic'&&a>=5&&!jobs.has(n+1)){
+  const [x,y]=seats[mod(n+1)]
+  critic(x-(mod(n+1)%2?14:0),y-10,a-10)
  }
  let [tx,ty]=seats[mod(n-1)],[sx,sy]=seats[mod(n+1)],dest=tx<192?149:235,ask=sx<192?149:235
 
@@ -867,12 +980,18 @@ function frame(time){
  let [cx,cy]=seats[mod(n-2)],clear=cx<192?149:235
  let [u,v]=path(a,[[0,285,129],[1,285,129],[2.1,192,132],[3.5,dest,ty],[4.25,dest,ty],[5.65,clear,cy],[6.06,clear,cy],[6.45,clear+(cx<192?-16:16),cy],[7.35,clear+(cx<192?-16:16),cy],[8.38,ask,sy],[8.85,ask,sy],[9.3,192,129],[10,285,129]])
  let moving=a>1&&a<3.5||a>4.25&&a<5.65||a>7.35&&a<8.38||a>8.85
- waiter(u,v,moving,true)
+ const skid=eventName==='slip'&&a>1.4&&a<2.85?Math.sin(Math.PI*(a-1.4)/1.45):0
+ if(skid){
+  O(206,133,13,3,'#5595ae');B(200,132,7,1,white)
+  g.save();g.translate(R(u),R(v));g.rotate(-.83*skid);waiter(0,0,true,true);g.restore()
+  if(skid>.55){sparkle(u-30,v-29,gold);B(u-34,v-16,9,1,white);B(u-31,v-13,5,1,white)}
+ }else waiter(u,v,moving,true)
  if(a<.6){B(u-5,v-8,11,7,white);B(u-4,v-6,R(8*a/.6),1,rust)}
  if(a>=.6&&a<4){
  let lift=Math.min(1,(a-.6)/.4),drop=Math.max(0,(a-3.5)*2),side=tx<192?-1:1
  let px=u+side*20*lift*(1-drop)+(tx-dest)*drop,py=v-45+34*lift+11*drop
  if(moving){px+=Math.sin(a*10)*1.5;py+=Math.sin(a*19)*1.4}
+ if(skid){py-=34*skid;px+=side*7*skid}
  B(u+(side<0?-16:9),v-12,7,3,white);B(px-19,py+6,39,3,ink);B(px-18,py+6,37,1,honey);drawPlate(px,py,get(n-1));pie(px,py,get(n-1))
  }else if(a>=4&&a<6){
  let sign=clear<192?-1:1
@@ -890,7 +1009,14 @@ function frame(time){
  }
  }
 
- if(config.cat.enabled)streetCat()
+ if(config.cat.enabled){
+  const snack=eventName==='snack'&&a>3.5&&a<8.7?{x:tx,y:ty,side:tx<192?1:-1,food:signatures.get(get(n-1)).ingredients[6]}:null
+  streetCat(snack,a)
+ }
+ if(eventName==='birthday'&&a>4.3&&a<6.7)label(tx+(tx<192?83:-83),ty-22,'Happy birthday!',cream,'#982951',false)
+ if(eventName==='critic'&&a>=5&&a<8&&!jobs.has(n+1))label(sx+(sx<192?75:-75),sy-27,'Food critic',ink,gold,false)
+ if(eventName==='courier')courier(a)
+ if(eventName==='blackout')candlelight(a)
  if(!record){
  B(163,246,58,18,shade);B(164,247,56,15,'#934137');B(165,248,54,12,'#623039');B(164,247,56,1,honey);B(164,260,56,1,honey)
  labels.push([192,256,'↑ Join',cream])

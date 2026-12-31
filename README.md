@@ -39,6 +39,10 @@ Open index.html and choose **Join**. Press **Order** to reserve a seat. The gree
 
 Open the site with #join to order or #pantry to see the rankings.
 
+## Surprises during service
+
+The interactive restaurant shuffles seven events on each visit. Watch for dough stuck to the ceiling, a slipping waiter, a stolen topping, a birthday, a candlelit power cut, a food critic and a courier. Each service lasts 16 seconds. Every event plays once before the next shuffle. Disabling the cat removes the topping theft. The exported profile GIF keeps its usual repeatable service loop.
+
 ## Project pizzas
 
 Each repository name determines a repeatable topping layout. The menu also pairs recognized frameworks and libraries with ingredients using repository descriptions, topics, README text and selected root dependency files. Pizza size grows with the default branch commit count up to 64 commits.

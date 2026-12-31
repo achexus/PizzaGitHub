@@ -60,6 +60,34 @@ with sync_playwright() as pw:
                 &&JSON.stringify(signature(sample).spots)===JSON.stringify(signature({...sample,stars:200}).spots)
                 &&[0,1,3,10].map(stars=>signature({...sample,stars}).plate).join()==='Ivory,Copper,Jade,Sapphire'
         }''')
+        # The shuffle bag covers every surprise and never repeats across refills.
+        assert page.evaluate('''()=>{
+            bag=[];service=-1;eventName=""
+            const seen=[]
+            for(let i=0;i<21;i++){
+                frame(i*10+.1)
+                seen.push(eventName)
+                frame(i*10+5)
+                if(seen[i]!==eventName || (i && seen[i-1]===eventName))return false
+            }
+            for(let i=0;i<21;i+=7)if(new Set(seen.slice(i,i+7)).size!==7)return false
+            const moments={dough:3.8,slip:2.1,snack:6,birthday:5.3,blackout:4,critic:5.7,courier:5}
+            for(const [key,at] of Object.entries(moments)){
+                for(let i=0;i<4;i++){
+                    service=i
+                    eventName=''
+                    frame(i*10+at)
+                    const before=c.toDataURL(),links=JSON.stringify(hits)
+                    eventName=key
+                    frame(i*10+at)
+                    if(before===c.toDataURL()||links!==JSON.stringify(hits))throw Error(key+' at table '+i)
+                }
+            }
+            record=true
+            frame(4)
+            record=false
+            return !eventName && ranking.length===0
+        }''')
         # Petting the cat must not open the order menu or count as an order.
         page.evaluate('frame(0.5)')
         page.evaluate('''()=>{
